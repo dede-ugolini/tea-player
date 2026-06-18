@@ -9,8 +9,14 @@ import (
 	"charm.land/lipgloss/v2"
 )
 
+type window struct {
+	height int
+	width  int
+}
+
 type model struct {
 	playlist *ui.Playlist
+	window   window
 }
 
 func (m model) Init() tea.Cmd {
@@ -24,7 +30,9 @@ func (m model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 			return m, tea.Quit
 		}
 	case tea.WindowSizeMsg:
-		m.playlist.List.SetSize(msg.Width, msg.Height)
+		m.window.height = msg.Height
+		m.window.width = msg.Width
+		m.playlist.List.SetSize(msg.Width/2, msg.Height/2)
 	}
 
 	var cmd tea.Cmd
@@ -33,9 +41,10 @@ func (m model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 }
 
 func (m model) View() tea.View {
-	v := tea.NewView(lipgloss.NewStyle().Margin(1, 2).Render(m.playlist.List.View()))
-	v.AltScreen = true
-	return v
+	list := lipgloss.NewStyle().Margin(1, 2).Render(m.playlist.List.View())
+	view := tea.NewView(list)
+	view.AltScreen = true
+	return view
 }
 
 func main() {
