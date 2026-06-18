@@ -14,9 +14,17 @@ type window struct {
 	width  int
 }
 
+type Focus int
+
+const (
+	focusLeft = iota
+	focusRight
+)
+
 type model struct {
 	playlist ui.Playlist
 	window   window
+	focus    Focus
 }
 
 func (m model) Init() tea.Cmd {
@@ -31,6 +39,13 @@ func (m model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 			m.playlist.SetCurrentTrack(m.playlist.SelectedTrack())
 		case "ctrl+c":
 			return m, tea.Quit
+
+		case "tab":
+			m.focus = (m.focus + 1) % 2
+			if m.focus == focusLeft {
+				m.playlist.List.FilterInput.Blur()
+			}
+			return m, nil
 		}
 	case tea.WindowSizeMsg:
 		m.window.height = msg.Height
@@ -45,8 +60,13 @@ func (m model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 
 func (m model) View() tea.View {
 	list := lipgloss.NewStyle().Margin(1, 2).Render(m.playlist.List.View())
-	selectTrack := lipgloss.NewStyle().Render(m.playlist.SelectedTrack().Title())
-	view := tea.NewView(lipgloss.JoinHorizontal(lipgloss.Left, list, selectTrack))
+	selectTrack := lipgloss.NewStyle()
+	if m.focus == focusRight {
+		selectTrack = selectTrack.Foreground(lipgloss.ANSIColor(8))
+	} else {
+		selectTrack = selectTrack.Foreground(lipgloss.ANSIColor(10))
+	}
+	view := tea.NewView(lipgloss.JoinHorizontal(lipgloss.Left, list, selectTrack.Render("Hello")))
 	view.AltScreen = true
 	return view
 }
@@ -56,7 +76,7 @@ func main() {
 	if err != nil {
 		os.Exit(1)
 	}
-	m := model{playlist: p}
+	m := model{playlist: p, window: window{}, focus: 0}
 	if _, err := tea.NewProgram(m).Run(); err != nil {
 		os.Exit(1)
 	}
