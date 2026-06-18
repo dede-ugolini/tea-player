@@ -9,25 +9,25 @@ import (
 	"github.com/dhowden/tag"
 )
 
-type track struct {
+type Track struct {
 	title  string
 	artist string
 	album  string
 	genre  string
 }
 
-func (t track) FilterValue() string {
+func (t Track) FilterValue() string {
 	return t.artist + " - " + t.title
 }
 
-func (t track) Title() string {
+func (t Track) Title() string {
 	if t.artist != "" {
 		return t.artist + " - " + t.title
 	}
 	return t.title
 }
 
-func (t track) Description() string {
+func (t Track) Description() string {
 	var d strings.Builder
 	if t.album != "" {
 		d.WriteString("Álbum: " + t.album + " | ")
@@ -43,17 +43,19 @@ func (t track) Description() string {
 }
 
 type Playlist struct {
-	List list.Model
+	List         list.Model
+	CurrentTrack Track
+	Tracks       []Track
 }
 
 var supportedExt = map[string]bool{
 	".mp3": true,
 }
 
-func NewPlaylist(path string) (*Playlist, error) {
+func NewPlaylist(path string) (Playlist, error) {
 	tracks, err := loadPlaylist(path)
 	if err != nil {
-		return nil, err
+		return Playlist{}, err
 	}
 
 	items := make([]list.Item, len(tracks))
@@ -63,18 +65,36 @@ func NewPlaylist(path string) (*Playlist, error) {
 	}
 
 	l := list.New(items, list.NewDefaultDelegate(), 0, 0)
+	l.SetShowHelp(false)
 
-	return &Playlist{
-		List: l,
+	return Playlist{
+		List:         l,
+		CurrentTrack: Track{},
+		Tracks:       tracks,
 	}, nil
 }
 
-func loadPlaylist(path string) ([]track, error) {
+func (p *Playlist) SetCurrentTrack(track Track) {
+	p.CurrentTrack = track
+}
+
+func (p *Playlist) SelectedTrack() Track {
+	if p.List.SelectedItem() == nil {
+		return Track{}
+	}
+	track, ok := p.List.SelectedItem().(Track)
+	if !ok {
+		return Track{}
+	}
+	return track
+}
+
+func loadPlaylist(path string) ([]Track, error) {
 	entries, err := os.ReadDir(path)
 	if err != nil {
 		return nil, err
 	}
-	var tracks []track
+	var tracks []Track
 	for _, e := range entries {
 		if e.IsDir() {
 			continue
@@ -88,7 +108,7 @@ func loadPlaylist(path string) ([]track, error) {
 			continue
 		}
 
-		t := track{
+		t := Track{
 			// Title without extension
 			title:  strings.TrimSuffix(e.Name(), filepath.Ext(e.Name())),
 			artist: "",

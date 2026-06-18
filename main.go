@@ -15,7 +15,7 @@ type window struct {
 }
 
 type model struct {
-	playlist *ui.Playlist
+	playlist ui.Playlist
 	window   window
 }
 
@@ -26,7 +26,10 @@ func (m model) Init() tea.Cmd {
 func (m model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 	switch msg := msg.(type) {
 	case tea.KeyPressMsg:
-		if msg.String() == "ctrl+c" {
+		switch msg.String() {
+		case "enter":
+			m.playlist.SetCurrentTrack(m.playlist.SelectedTrack())
+		case "ctrl+c":
 			return m, tea.Quit
 		}
 	case tea.WindowSizeMsg:
@@ -42,7 +45,8 @@ func (m model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 
 func (m model) View() tea.View {
 	list := lipgloss.NewStyle().Margin(1, 2).Render(m.playlist.List.View())
-	view := tea.NewView(list)
+	selectTrack := lipgloss.NewStyle().Render(m.playlist.SelectedTrack().Title())
+	view := tea.NewView(lipgloss.JoinHorizontal(lipgloss.Left, list, selectTrack))
 	view.AltScreen = true
 	return view
 }
