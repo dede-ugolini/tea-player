@@ -149,6 +149,11 @@ func (p *Playlist) PrevTrack() {
 }
 
 func (p *Playlist) NextTrack() {
+	if p.shuffle {
+		i := rand.Intn(len(p.OrderPosition))
+		p.CurrentTrackPosition = i
+		return
+	}
 	if p.CurrentTrackPosition < len(p.Tracks)-1 {
 		p.CurrentTrackPosition++
 	}
