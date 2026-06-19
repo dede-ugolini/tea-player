@@ -9,17 +9,21 @@ import (
 	"github.com/dhowden/tag"
 )
 
+// Track represent a single audio file
 type Track struct {
 	title  string
 	artist string
 	album  string
 	genre  string
+	// TODO: add path
 }
 
+// FilterValue returns the text used by the list component for filtering.
 func (t Track) FilterValue() string {
 	return t.artist + " - " + t.title
 }
 
+// Title returns "Artist - Title" if artist is known, otherwise just the title.
 func (t Track) Title() string {
 	if t.artist != "" {
 		return t.artist + " - " + t.title
@@ -27,6 +31,7 @@ func (t Track) Title() string {
 	return t.title
 }
 
+// Description returns formatted album and genre info for display.
 func (t Track) Description() string {
 	var d strings.Builder
 	if t.album != "" {
@@ -42,6 +47,7 @@ func (t Track) Description() string {
 	return d.String()
 }
 
+// Playlist manages a list of audio tracks and the currently selected one.
 type Playlist struct {
 	List         list.Model
 	CurrentTrack Track
@@ -52,6 +58,7 @@ var supportedExt = map[string]bool{
 	".mp3": true,
 }
 
+// NewPlaylist scans the given directory for supported audio files and returns a Playlist.
 func NewPlaylist(path string) (*Playlist, error) {
 	tracks, err := loadPlaylist(path)
 	if err != nil {
@@ -74,10 +81,12 @@ func NewPlaylist(path string) (*Playlist, error) {
 	}, nil
 }
 
+// SetCurrentTrack stores the given track as the one currently being played.
 func (p *Playlist) SetCurrentTrack(track Track) {
 	p.CurrentTrack = track
 }
 
+// SelectedTrack returns the track currently highlighted in the list.
 func (p *Playlist) SelectedTrack() Track {
 	if p.List.SelectedItem() == nil {
 		return Track{}
@@ -89,6 +98,8 @@ func (p *Playlist) SelectedTrack() Track {
 	return track
 }
 
+// loadPlaylist reads all supported audio files from the given directory,
+// extracts ID3 tags, and returns the parsed tracks.
 func loadPlaylist(path string) ([]Track, error) {
 	entries, err := os.ReadDir(path)
 	if err != nil {
