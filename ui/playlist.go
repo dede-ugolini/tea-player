@@ -15,7 +15,7 @@ type Track struct {
 	artist string
 	album  string
 	genre  string
-	// TODO: add path
+	path   string
 }
 
 // FilterValue returns the text used by the list component for filtering.
@@ -73,6 +73,7 @@ func NewPlaylist(path string) (*Playlist, error) {
 
 	l := list.New(items, list.NewDefaultDelegate(), 0, 0)
 	l.SetShowHelp(false)
+	l.Title = "CD Tropa do Acerola"
 
 	return &Playlist{
 		List:         l,
@@ -96,6 +97,16 @@ func (p *Playlist) SelectedTrack() Track {
 		return Track{}
 	}
 	return track
+}
+
+func (p *Playlist) PrevTrack() {
+	p.List.CursorUp()
+	// TODO: set currentTrack = prevCurrentTrack
+}
+
+func (p *Playlist) NextTrack() {
+	p.List.CursorDown()
+	// TODO: set currentTrack = nextCurrentTrack
 }
 
 // loadPlaylist reads all supported audio files from the given directory,
@@ -125,6 +136,7 @@ func loadPlaylist(path string) ([]Track, error) {
 			artist: "",
 			album:  "",
 			genre:  "",
+			path:   filepath.Join(path, e.Name()),
 		}
 		m, err := tag.ReadFrom(f)
 		if err == nil {

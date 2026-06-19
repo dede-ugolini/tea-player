@@ -14,6 +14,12 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 		case "tab":
 			m.focus = (m.focus + 1) % 2
 			return m, nil
+
+		case ">":
+			m.playlist.NextTrack()
+
+		case "<":
+			m.playlist.PrevTrack()
 		}
 	case tea.WindowSizeMsg:
 		m.window.height = msg.Height
