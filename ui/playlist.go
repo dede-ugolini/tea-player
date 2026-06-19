@@ -52,10 +52,10 @@ var supportedExt = map[string]bool{
 	".mp3": true,
 }
 
-func NewPlaylist(path string) (Playlist, error) {
+func NewPlaylist(path string) (*Playlist, error) {
 	tracks, err := loadPlaylist(path)
 	if err != nil {
-		return Playlist{}, err
+		return nil, err
 	}
 
 	items := make([]list.Item, len(tracks))
@@ -67,7 +67,7 @@ func NewPlaylist(path string) (Playlist, error) {
 	l := list.New(items, list.NewDefaultDelegate(), 0, 0)
 	l.SetShowHelp(false)
 
-	return Playlist{
+	return &Playlist{
 		List:         l,
 		CurrentTrack: Track{},
 		Tracks:       tracks,
