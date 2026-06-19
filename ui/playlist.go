@@ -62,32 +62,37 @@ func (d *trackDelegate) Render(w io.Writer, m list.Model, index int, item list.I
 		return
 	}
 
-	isSelected := index == m.Index()
-	isCurrent := track.path != "" && track.path == d.playlist.CurrentTrack.path
-
-	if isCurrent {
-		saveTitle := d.DefaultDelegate.Styles.SelectedTitle
-		saveDesc := d.DefaultDelegate.Styles.SelectedDesc
-		saveNormTitle := d.DefaultDelegate.Styles.NormalTitle
-		saveNormDesc := d.DefaultDelegate.Styles.NormalDesc
-
-		if isSelected {
-			d.DefaultDelegate.Styles.SelectedTitle = saveTitle.Foreground(lipgloss.ANSIColor(11))
-			d.DefaultDelegate.Styles.SelectedDesc = saveDesc.Foreground(lipgloss.ANSIColor(11))
-		} else {
-			d.DefaultDelegate.Styles.NormalTitle = saveNormTitle.Foreground(lipgloss.ANSIColor(2))
-			d.DefaultDelegate.Styles.NormalDesc = saveNormDesc.Foreground(lipgloss.ANSIColor(2))
-		}
-
-		defer func() {
-			d.DefaultDelegate.Styles.SelectedTitle = saveTitle
-			d.DefaultDelegate.Styles.SelectedDesc = saveDesc
-			d.DefaultDelegate.Styles.NormalTitle = saveNormTitle
-			d.DefaultDelegate.Styles.NormalDesc = saveNormDesc
-		}()
+	if d.isCurrentTrack(track) {
+		defer d.applyHighlight(index == m.Index())()
 	}
 
 	d.DefaultDelegate.Render(w, m, index, item)
+}
+
+func (d *trackDelegate) isCurrentTrack(track Track) bool {
+	return track.path != "" && track.path == d.playlist.CurrentTrack.path
+}
+
+func (d *trackDelegate) applyHighlight(isSelected bool) func() {
+	title := d.Styles.SelectedTitle
+	desc := d.Styles.SelectedDesc
+	normTitle := d.Styles.NormalTitle
+	normDesc := d.Styles.NormalDesc
+
+	if isSelected {
+		d.Styles.SelectedTitle = title.Foreground(lipgloss.ANSIColor(11))
+		d.Styles.SelectedDesc = desc.Foreground(lipgloss.ANSIColor(11))
+	} else {
+		d.Styles.NormalTitle = normTitle.Foreground(lipgloss.ANSIColor(2))
+		d.Styles.NormalDesc = normDesc.Foreground(lipgloss.ANSIColor(2))
+	}
+
+	return func() {
+		d.Styles.SelectedTitle = title
+		d.Styles.SelectedDesc = desc
+		d.Styles.NormalTitle = normTitle
+		d.Styles.NormalDesc = normDesc
+	}
 }
 
 // Playlist manages a list of audio tracks and the currently selected one.
