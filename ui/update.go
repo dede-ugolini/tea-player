@@ -7,6 +7,7 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 	case tea.KeyPressMsg:
 		switch msg.String() {
 		case "enter":
+			m.playlist.history = append(m.playlist.history, m.playlist.CurrentTrackPosition)
 			m.playlist.CurrentTrackPosition = m.playlist.List.Index()
 		case "ctrl+c":
 			return m, tea.Quit

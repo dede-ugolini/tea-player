@@ -100,6 +100,7 @@ func (d *trackDelegate) applyHighlight(isSelected bool) func() {
 type Playlist struct {
 	List                 list.Model
 	Tracks               []Track
+	history              []int
 	OrderPosition        []int
 	CurrentTrackPosition int
 	shuffle              bool
@@ -123,6 +124,7 @@ func NewPlaylist(path string) (*Playlist, error) {
 
 	p := &Playlist{
 		Tracks:               tracks,
+		history:              []int{},
 		OrderPosition:        orderPosition,
 		CurrentTrackPosition: 0,
 		shuffle:              false,
@@ -143,6 +145,12 @@ func NewPlaylist(path string) (*Playlist, error) {
 }
 
 func (p *Playlist) PrevTrack() {
+	if len(p.history) > 0 {
+		last := len(p.history) - 1
+		p.CurrentTrackPosition = p.history[last]
+		p.history = p.history[:last]
+		return
+	}
 	if p.CurrentTrackPosition > 0 {
 		p.CurrentTrackPosition--
 	}
@@ -150,6 +158,7 @@ func (p *Playlist) PrevTrack() {
 
 func (p *Playlist) NextTrack() {
 	if p.shuffle {
+		p.history = append(p.history, p.CurrentTrackPosition)
 		i := rand.Intn(len(p.OrderPosition))
 		p.CurrentTrackPosition = i
 		return
