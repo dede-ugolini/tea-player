@@ -1,11 +1,13 @@
 package ui
 
 import (
+	"io"
 	"os"
 	"path/filepath"
 	"strings"
 
 	"charm.land/bubbles/v2/list"
+	"charm.land/lipgloss/v2"
 	"github.com/dhowden/tag"
 )
 
@@ -47,6 +49,47 @@ func (t Track) Description() string {
 	return d.String()
 }
 
+// trackDelegate is a custom list delegate that highlights the current track.
+type trackDelegate struct {
+	list.DefaultDelegate
+	playlist *Playlist
+}
+
+func (d *trackDelegate) Render(w io.Writer, m list.Model, index int, item list.Item) {
+	track, ok := item.(Track)
+	if !ok {
+		d.DefaultDelegate.Render(w, m, index, item)
+		return
+	}
+
+	isSelected := index == m.Index()
+	isCurrent := track.path != "" && track.path == d.playlist.CurrentTrack.path
+
+	if isCurrent {
+		saveTitle := d.DefaultDelegate.Styles.SelectedTitle
+		saveDesc := d.DefaultDelegate.Styles.SelectedDesc
+		saveNormTitle := d.DefaultDelegate.Styles.NormalTitle
+		saveNormDesc := d.DefaultDelegate.Styles.NormalDesc
+
+		if isSelected {
+			d.DefaultDelegate.Styles.SelectedTitle = saveTitle.Foreground(lipgloss.ANSIColor(11))
+			d.DefaultDelegate.Styles.SelectedDesc = saveDesc.Foreground(lipgloss.ANSIColor(11))
+		} else {
+			d.DefaultDelegate.Styles.NormalTitle = saveNormTitle.Foreground(lipgloss.ANSIColor(2))
+			d.DefaultDelegate.Styles.NormalDesc = saveNormDesc.Foreground(lipgloss.ANSIColor(2))
+		}
+
+		defer func() {
+			d.DefaultDelegate.Styles.SelectedTitle = saveTitle
+			d.DefaultDelegate.Styles.SelectedDesc = saveDesc
+			d.DefaultDelegate.Styles.NormalTitle = saveNormTitle
+			d.DefaultDelegate.Styles.NormalDesc = saveNormDesc
+		}()
+	}
+
+	d.DefaultDelegate.Render(w, m, index, item)
+}
+
 // Playlist manages a list of audio tracks and the currently selected one.
 type Playlist struct {
 	List         list.Model
@@ -65,21 +108,23 @@ func NewPlaylist(path string) (*Playlist, error) {
 		return nil, err
 	}
 
+	p := &Playlist{
+		CurrentTrack: Track{},
+		Tracks:       tracks,
+	}
+
 	items := make([]list.Item, len(tracks))
 
 	for i, t := range tracks {
 		items[i] = t
 	}
 
-	l := list.New(items, list.NewDefaultDelegate(), 0, 0)
+	l := list.New(items, &trackDelegate{DefaultDelegate: list.NewDefaultDelegate(), playlist: p}, 0, 0)
 	l.SetShowHelp(false)
 	l.Title = "CD Tropa do Acerola"
+	p.List = l
 
-	return &Playlist{
-		List:         l,
-		CurrentTrack: Track{},
-		Tracks:       tracks,
-	}, nil
+	return p, nil
 }
 
 // SetCurrentTrack stores the given track as the one currently being played.
