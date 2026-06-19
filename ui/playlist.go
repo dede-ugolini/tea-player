@@ -2,6 +2,7 @@ package ui
 
 import (
 	"io"
+	"math/rand"
 	"os"
 	"path/filepath"
 	"strings"
@@ -101,6 +102,7 @@ type Playlist struct {
 	Tracks               []Track
 	OrderPosition        []int
 	CurrentTrackPosition int
+	shuffle              bool
 }
 
 var supportedExt = map[string]bool{
@@ -123,6 +125,7 @@ func NewPlaylist(path string) (*Playlist, error) {
 		Tracks:               tracks,
 		OrderPosition:        orderPosition,
 		CurrentTrackPosition: 0,
+		shuffle:              false,
 	}
 
 	items := make([]list.Item, len(tracks))
@@ -148,6 +151,24 @@ func (p *Playlist) PrevTrack() {
 func (p *Playlist) NextTrack() {
 	if p.CurrentTrackPosition < len(p.Tracks)-1 {
 		p.CurrentTrackPosition++
+	}
+}
+
+func (p *Playlist) ToggleShuffle() {
+	p.shuffle = !p.shuffle
+	if p.shuffle {
+		p.doShuffle()
+	} else {
+		for i := range p.OrderPosition {
+			p.OrderPosition[i] = i
+		}
+	}
+}
+
+func (p *Playlist) doShuffle() {
+	for i := range p.OrderPosition {
+		j := rand.Intn(i + 1)
+		p.OrderPosition[i], p.OrderPosition[j] = p.OrderPosition[j], p.OrderPosition[i]
 	}
 }
 

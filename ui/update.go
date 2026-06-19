@@ -20,6 +20,9 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 
 		case "p":
 			m.playlist.PrevTrack()
+
+		case "z":
+			m.playlist.ToggleShuffle()
 		}
 	case tea.WindowSizeMsg:
 		m.window.height = msg.Height
