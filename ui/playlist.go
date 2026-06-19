@@ -70,7 +70,7 @@ func (d *trackDelegate) Render(w io.Writer, m list.Model, index int, item list.I
 }
 
 func (d *trackDelegate) isCurrentTrack(track Track) bool {
-	return track.path != "" && track.path == d.playlist.CurrentTrack.path
+	return track.path != "" && track.path == d.playlist.Tracks[d.playlist.CurrentTrackPosition].path
 }
 
 func (d *trackDelegate) applyHighlight(isSelected bool) func() {
@@ -97,9 +97,10 @@ func (d *trackDelegate) applyHighlight(isSelected bool) func() {
 
 // Playlist manages a list of audio tracks and the currently selected one.
 type Playlist struct {
-	List         list.Model
-	CurrentTrack Track
-	Tracks       []Track
+	List                 list.Model
+	Tracks               []Track
+	OrderPosition        []int
+	CurrentTrackPosition int
 }
 
 var supportedExt = map[string]bool{
@@ -113,9 +114,15 @@ func NewPlaylist(path string) (*Playlist, error) {
 		return nil, err
 	}
 
+	var orderPosition []int
+	for i := range tracks {
+		orderPosition = append(orderPosition, i)
+	}
+
 	p := &Playlist{
-		CurrentTrack: Track{},
-		Tracks:       tracks,
+		Tracks:               tracks,
+		OrderPosition:        orderPosition,
+		CurrentTrackPosition: 0,
 	}
 
 	items := make([]list.Item, len(tracks))
@@ -132,31 +139,16 @@ func NewPlaylist(path string) (*Playlist, error) {
 	return p, nil
 }
 
-// SetCurrentTrack stores the given track as the one currently being played.
-func (p *Playlist) SetCurrentTrack(track Track) {
-	p.CurrentTrack = track
-}
-
-// SelectedTrack returns the track currently highlighted in the list.
-func (p *Playlist) SelectedTrack() Track {
-	if p.List.SelectedItem() == nil {
-		return Track{}
-	}
-	track, ok := p.List.SelectedItem().(Track)
-	if !ok {
-		return Track{}
-	}
-	return track
-}
-
 func (p *Playlist) PrevTrack() {
-	p.List.CursorUp()
-	// TODO: set currentTrack = prevCurrentTrack
+	if p.CurrentTrackPosition > 0 {
+		p.CurrentTrackPosition--
+	}
 }
 
 func (p *Playlist) NextTrack() {
-	p.List.CursorDown()
-	// TODO: set currentTrack = nextCurrentTrack
+	if p.CurrentTrackPosition < len(p.Tracks)-1 {
+		p.CurrentTrackPosition++
+	}
 }
 
 // loadPlaylist reads all supported audio files from the given directory,

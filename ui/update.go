@@ -7,7 +7,7 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 	case tea.KeyPressMsg:
 		switch msg.String() {
 		case "enter":
-			m.playlist.SetCurrentTrack(m.playlist.SelectedTrack())
+			m.playlist.CurrentTrackPosition = m.playlist.List.Index()
 		case "ctrl+c":
 			return m, tea.Quit
 
@@ -15,10 +15,10 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 			m.focus = (m.focus + 1) % 2
 			return m, nil
 
-		case ">":
+		case "n":
 			m.playlist.NextTrack()
 
-		case "<":
+		case "p":
 			m.playlist.PrevTrack()
 		}
 	case tea.WindowSizeMsg:
