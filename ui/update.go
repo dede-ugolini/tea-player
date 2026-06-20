@@ -15,7 +15,7 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 			return m, tea.Quit
 
 		case "tab":
-			m.focus = (m.focus + 1) % 2
+			m.focus = (m.focus + 1) % 3
 			return m, nil
 
 		case "n":

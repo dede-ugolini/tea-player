@@ -96,12 +96,15 @@ func (d *trackDelegate) applyHighlight(isSelected bool) func() {
 	}
 }
 
+type focus int
+
 // Playlist manages a list of audio tracks and the currently selected one.
 type Playlist struct {
 	List                 list.Model
 	Tracks               []Track
 	history              []int
 	OrderPosition        []int
+	focus                focus
 	CurrentTrackPosition int
 	shuffle              bool
 	repeat               bool

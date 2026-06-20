@@ -14,6 +14,7 @@ type Focus int
 const (
 	focusLeft = iota
 	focusRight
+	focusProgressBar
 )
 
 type Model struct {

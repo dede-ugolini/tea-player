@@ -20,7 +20,7 @@ func (m Model) View() tea.View {
 		AlignVertical(lipgloss.Bottom).
 		Width(m.window.width/2 - 1).
 		Height((m.window.height / 2) / 2).
-		Render(m.playlist.renderSelectedTrack() + "\n" + m.playlist.renderProgressBar())
+		Render(m.playlist.renderSelectedTrack() + "\n" + m.renderProgressBar())
 
 	view := tea.NewView(lipgloss.JoinVertical(lipgloss.Left, list, selected))
 	view.AltScreen = true
@@ -31,23 +31,20 @@ func (p *Playlist) renderSelectedTrack() string {
 	return p.Tracks[p.CurrentTrackPosition].title
 }
 
-func (p *Playlist) renderProgressBar() string {
+func (m *Model) renderProgressBar() string {
 	seek := renderSeekBar()
 
 	var sb strings.Builder
 
-	shuffle := "󰒟"
-	if p.shuffle {
-		shuffle = lipgloss.NewStyle().Foreground(lipgloss.ANSIColor(11)).Render("󰒟")
-	}
+	shuffle := m.renderShuffle()
 
 	play := "󰏤"
-	if p.paused {
+	if m.playlist.paused {
 		play = lipgloss.NewStyle().Foreground(lipgloss.ANSIColor(11)).Render("󰐊")
 	}
 
 	repeat := "󰑗"
-	if p.repeat {
+	if m.playlist.repeat {
 		repeat = lipgloss.NewStyle().Foreground(lipgloss.ANSIColor(11)).Render("󰑗")
 	}
 
@@ -56,6 +53,29 @@ func (p *Playlist) renderProgressBar() string {
 	sb.WriteString(shuffle + "    " + play + "    " + repeat)
 
 	return sb.String()
+}
+
+const (
+	focusShuffle = iota
+	focusBackward
+	focusPlayPause
+	focusForward
+	focusRepeat
+)
+
+func (m *Model) renderShuffle() string {
+	s := "󰒟"
+	shuffle := s
+
+	if m.focus == focusProgressBar && m.playlist.focus == focusShuffle {
+		shuffle = lipgloss.NewStyle().Foreground(lipgloss.ANSIColor(10)).Render(s)
+		return shuffle
+	}
+
+	if m.playlist.shuffle {
+		shuffle = lipgloss.NewStyle().Foreground(lipgloss.ANSIColor(11)).Render(s)
+	}
+	return shuffle
 }
 
 func renderSeekBar() string {
