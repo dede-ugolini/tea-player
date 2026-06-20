@@ -6,9 +6,11 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 	switch msg := msg.(type) {
 	case tea.KeyPressMsg:
 		switch msg.String() {
+
 		case "enter":
 			m.playlist.history = append(m.playlist.history, m.playlist.CurrentTrackPosition)
 			m.playlist.CurrentTrackPosition = m.playlist.List.Index()
+
 		case "ctrl+c":
 			return m, tea.Quit
 
@@ -24,6 +26,12 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 
 		case "z":
 			m.playlist.ToggleShuffle()
+
+		case " ":
+			m.playlist.paused = !m.playlist.paused
+
+		case "r":
+			m.playlist.repeat = !m.playlist.repeat
 		}
 	case tea.WindowSizeMsg:
 		m.window.height = msg.Height

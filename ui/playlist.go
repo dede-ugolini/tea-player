@@ -104,6 +104,8 @@ type Playlist struct {
 	OrderPosition        []int
 	CurrentTrackPosition int
 	shuffle              bool
+	repeat               bool
+	paused               bool
 }
 
 var supportedExt = map[string]bool{
@@ -128,6 +130,8 @@ func NewPlaylist(path string) (*Playlist, error) {
 		OrderPosition:        orderPosition,
 		CurrentTrackPosition: 0,
 		shuffle:              false,
+		repeat:               false,
+		paused:               false,
 	}
 
 	items := make([]list.Item, len(tracks))
@@ -137,7 +141,6 @@ func NewPlaylist(path string) (*Playlist, error) {
 	}
 
 	l := list.New(items, &trackDelegate{DefaultDelegate: list.NewDefaultDelegate(), playlist: p}, 0, 0)
-	l.SetShowHelp(false)
 	l.Title = "CD Tropa do Acerola"
 	p.List = l
 

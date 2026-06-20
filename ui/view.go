@@ -11,9 +11,48 @@ import (
 
 func (m Model) View() tea.View {
 	list := lipgloss.NewStyle().Margin(1, 2).Render(m.playlist.List.View())
-	view := tea.NewView(lipgloss.JoinHorizontal(lipgloss.Left, list))
+
+	selected := lipgloss.NewStyle().
+		Width(m.window.width - 1).
+		Height((m.window.height / 2) / 2).
+		AlignHorizontal(lipgloss.Right).
+		AlignVertical(lipgloss.Bottom).
+		Render(m.playlist.renderSelectedTrack() + "\n" + m.playlist.renderProgressBar())
+
+	view := tea.NewView(lipgloss.JoinVertical(lipgloss.Left, list, selected))
 	view.AltScreen = true
 	return view
+}
+
+func (p *Playlist) renderSelectedTrack() string {
+	return p.Tracks[p.CurrentTrackPosition].title
+}
+
+func (p *Playlist) renderProgressBar() string {
+	seek := renderSeekBar()
+
+	var sb strings.Builder
+
+	shuffle := "󰒟"
+	if p.shuffle {
+		shuffle = lipgloss.NewStyle().Foreground(lipgloss.ANSIColor(11)).Render("󰒟")
+	}
+
+	play := "󰏤"
+	if p.paused {
+		play = lipgloss.NewStyle().Foreground(lipgloss.ANSIColor(11)).Render("󰐊")
+	}
+
+	repeat := "󰑗"
+	if p.repeat {
+		repeat = lipgloss.NewStyle().Foreground(lipgloss.ANSIColor(11)).Render("󰑗")
+	}
+
+	sb.WriteString(seek)
+	sb.WriteString("\n")
+	sb.WriteString(shuffle + "    " + play + "    " + repeat)
+
+	return sb.String()
 }
 
 func renderSeekBar() string {
