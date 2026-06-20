@@ -11,7 +11,10 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 			m.playlist.history = append(m.playlist.history, m.playlist.CurrentTrackPosition)
 			m.playlist.CurrentTrackPosition = m.playlist.List.Index()
 
-		case "ctrl+c":
+			m.player.Play(m.playlist.Tracks[m.playlist.CurrentTrackPosition].path)
+
+		case "q", "ctrl+c":
+			m.player.Close()
 			return m, tea.Quit
 
 		case "tab":

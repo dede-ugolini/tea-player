@@ -1,7 +1,10 @@
 package ui
 
 import (
+	"playlist/audio"
+
 	tea "charm.land/bubbletea/v2"
+	"github.com/gopxl/beep/v2"
 )
 
 type window struct {
@@ -18,6 +21,7 @@ const (
 )
 
 type Model struct {
+	player   *audio.Player
 	playlist *Playlist
 	window   window
 	focus    Focus
@@ -33,7 +37,12 @@ func NewModel() (Model, error) {
 	if err != nil {
 		return Model{}, err
 	}
+
+	sr := beep.SampleRate(44100)
+	pl, err := audio.NewPlayer(sr)
+
 	return Model{
+		player:   pl,
 		playlist: p,
 		window:   window{},
 		focus:    focusLeft,
