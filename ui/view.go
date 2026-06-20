@@ -37,8 +37,9 @@ func (m *Model) renderProgressBar() string {
 	var sb strings.Builder
 
 	shuffle := m.renderShuffle()
-	play := m.renderPlay()
 	backward := m.renderBackward()
+	play := m.renderPlay()
+	forward := m.renderForward()
 
 	repeat := "󰑗"
 	if m.playlist.repeat {
@@ -47,7 +48,7 @@ func (m *Model) renderProgressBar() string {
 
 	sb.WriteString(seek)
 	sb.WriteString("\n")
-	sb.WriteString(shuffle + " " + backward + " " + play + "    " + repeat)
+	sb.WriteString(shuffle + " " + backward + " " + play + " " + forward + " " + repeat)
 
 	return sb.String()
 }
@@ -103,6 +104,21 @@ func (m *Model) renderPlay() string {
 		play = lipgloss.NewStyle().Foreground(lipgloss.ANSIColor(11)).Bold(true).Render(p)
 	}
 	return play
+}
+
+func (m *Model) renderForward() string {
+	f := ""
+	forward := f
+
+	if m.focus == focusProgressBar && m.playlist.focus == focusForward {
+		forward = lipgloss.NewStyle().Foreground(lipgloss.ANSIColor(10)).Bold(true).Render(f)
+		return forward
+	}
+
+	if m.playlist.paused {
+		forward = lipgloss.NewStyle().Foreground(lipgloss.ANSIColor(11)).Bold(true).Render(f)
+	}
+	return forward
 }
 
 func renderSeekBar() string {
