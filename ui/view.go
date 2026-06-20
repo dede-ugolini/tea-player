@@ -134,11 +134,10 @@ func (m *Model) renderRepeat() string {
 }
 
 func renderSeekBar() string {
-	seekBarStyle := lipgloss.NewStyle().Foreground(styles.ColorSeekBar)
-	seekBarDimStyle := lipgloss.NewStyle().Foreground(styles.ColorDimSeekBar)
-	filled := 10
-	dim := 15
-	seekFilled := strings.Repeat(seekBarStyle.Render("━"), filled)
-	seekDim := strings.Repeat(seekBarDimStyle.Render("━"), dim)
-	return seekFilled + seekBarStyle.Render("●") + seekDim
+	e := 10
+	r := 15
+	elapsed := strings.Repeat(Theme.Player.ProgressBar.Elapsed.Render("━"), e)
+	remaing := strings.Repeat(Theme.Player.ProgressBar.Remaining.Render("━"), r)
+
+	return elapsed + Theme.Player.ProgressBar.Elapsed.Render("●") + remaing
 }
