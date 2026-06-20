@@ -9,6 +9,8 @@ import (
 	"charm.land/lipgloss/v2"
 )
 
+var Theme = styles.NewDefaultTheme()
+
 func (m Model) View() tea.View {
 	var list string
 	if m.showList {
@@ -57,22 +59,17 @@ const (
 	focusRepeat
 )
 
-const (
-	overProgressBar   = lipgloss.ANSIColor(10)
-	selectProgressBar = lipgloss.ANSIColor(11)
-)
-
 func (m *Model) renderShuffle() string {
 	s := "󰒟"
 	shuffle := s
 
 	if m.focus == focusProgressBar && m.playlist.focus == focusShuffle {
-		shuffle = lipgloss.NewStyle().Foreground(lipgloss.ANSIColor(overProgressBar)).Render(s)
+		shuffle = Theme.Player.Controls.Focused.Render(s)
 		return shuffle
 	}
 
 	if m.playlist.shuffle {
-		shuffle = lipgloss.NewStyle().Foreground(lipgloss.ANSIColor(selectProgressBar)).Render(s)
+		shuffle = Theme.Player.Controls.Active.Render(s)
 	}
 	return shuffle
 }
@@ -82,12 +79,12 @@ func (m *Model) renderBackward() string {
 	backward := b
 
 	if m.focus == focusProgressBar && m.playlist.focus == focusBackward {
-		backward = lipgloss.NewStyle().Foreground(lipgloss.ANSIColor(overProgressBar)).Bold(true).Render(b)
+		backward = Theme.Player.Controls.Focused.Render(b)
 		return backward
 	}
 
 	if m.playlist.paused {
-		backward = lipgloss.NewStyle().Foreground(lipgloss.ANSIColor(selectProgressBar)).Bold(true).Render(b)
+		backward = Theme.Player.Controls.Active.Render(b)
 	}
 	return backward
 }
@@ -97,12 +94,12 @@ func (m *Model) renderPlay() string {
 	play := p
 
 	if m.focus == focusProgressBar && m.playlist.focus == focusPlayPause {
-		play = lipgloss.NewStyle().Foreground(lipgloss.ANSIColor(overProgressBar)).Bold(true).Render(p)
+		play = Theme.Player.Controls.Focused.Render(p)
 		return play
 	}
 
 	if m.playlist.paused {
-		play = lipgloss.NewStyle().Foreground(lipgloss.ANSIColor(selectProgressBar)).Bold(true).Render(p)
+		play = Theme.Player.Controls.Active.Render(p)
 	}
 	return play
 }
@@ -112,12 +109,12 @@ func (m *Model) renderForward() string {
 	forward := f
 
 	if m.focus == focusProgressBar && m.playlist.focus == focusForward {
-		forward = lipgloss.NewStyle().Foreground(lipgloss.ANSIColor(overProgressBar)).Bold(true).Render(f)
+		forward = Theme.Player.Controls.Focused.Render(f)
 		return forward
 	}
 
 	if m.playlist.paused {
-		forward = lipgloss.NewStyle().Foreground(lipgloss.ANSIColor(selectProgressBar)).Bold(true).Render(f)
+		forward = Theme.Player.Controls.Active.Render(f)
 	}
 	return forward
 }
@@ -127,11 +124,11 @@ func (m *Model) renderRepeat() string {
 	repeat := r
 
 	if m.focus == focusProgressBar && m.playlist.focus == focusRepeat {
-		repeat = lipgloss.NewStyle().Foreground(lipgloss.ANSIColor(overProgressBar)).Bold(true).Render(r)
+		repeat = Theme.Player.Controls.Focused.Render(r)
 		return repeat
 	}
 	if m.playlist.repeat {
-		repeat = lipgloss.NewStyle().Foreground(lipgloss.ANSIColor(selectProgressBar)).Render("󰑗")
+		repeat = Theme.Player.Controls.Active.Render(r)
 	}
 	return repeat
 }
