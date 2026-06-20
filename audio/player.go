@@ -93,3 +93,26 @@ func (p *Player) Play(path string) error {
 func (p *Player) Close() {
 	p.Stop()
 }
+
+func (p *Player) Position() time.Duration {
+	p.mu.Lock()
+	defer p.mu.Unlock()
+	if p.streamer == nil {
+		return 0
+	}
+	return p.format.SampleRate.D(p.streamer.Position())
+}
+
+func (p *Player) Duration() time.Duration {
+	p.mu.Lock()
+	defer p.mu.Unlock()
+	if p.streamer == nil {
+		return 0
+	}
+	return p.format.SampleRate.D(p.streamer.Len())
+}
+
+// TrackDone returns true if the current track has finished playing.
+func (p *Player) TrackDone() bool {
+	return p.trackDone.Load()
+}

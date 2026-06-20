@@ -1,6 +1,8 @@
 package ui
 
 import (
+	"time"
+
 	"playlist/audio"
 
 	tea "charm.land/bubbletea/v2"
@@ -28,8 +30,16 @@ type Model struct {
 	showList bool
 }
 
+type tickMsg time.Time
+
 func (m Model) Init() tea.Cmd {
-	return nil
+	return tick()
+}
+
+func tick() tea.Cmd {
+	return tea.Tick(time.Millisecond*50, func(t time.Time) tea.Msg {
+		return tickMsg(t)
+	})
 }
 
 func NewModel() (Model, error) {

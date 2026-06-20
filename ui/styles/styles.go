@@ -10,6 +10,7 @@ var (
 type ProgressBarTheme struct {
 	Elapsed   lipgloss.Style
 	Remaining lipgloss.Style
+	Active    lipgloss.Style
 }
 
 type ControlsTheme struct {
@@ -36,6 +37,9 @@ func NewDefaultTheme() Theme {
 
 				Remaining: lipgloss.NewStyle().
 					Foreground(lipgloss.Color("8")),
+
+				Active: lipgloss.NewStyle().
+					Foreground(lipgloss.Color("7")),
 			},
 
 			Controls: ControlsTheme{

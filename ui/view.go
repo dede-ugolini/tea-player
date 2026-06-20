@@ -18,10 +18,11 @@ func (m Model) View() tea.View {
 	}
 
 	selected := lipgloss.NewStyle().
-		AlignHorizontal(lipgloss.Right).
+		AlignHorizontal(lipgloss.Center).
 		AlignVertical(lipgloss.Bottom).
 		Width(m.window.width/2 - 1).
 		Height((m.window.height / 2) / 2).
+		Border(lipgloss.NormalBorder()).
 		Render(m.playlist.renderSelectedTrack() + "\n" + m.renderProgressBar())
 
 	view := tea.NewView(lipgloss.JoinVertical(lipgloss.Left, list, selected))
@@ -34,7 +35,7 @@ func (p *Playlist) renderSelectedTrack() string {
 }
 
 func (m *Model) renderProgressBar() string {
-	seek := renderSeekBar()
+	seek := m.renderSeekBar()
 
 	var sb strings.Builder
 
@@ -57,6 +58,7 @@ const (
 	focusPlayPause
 	focusForward
 	focusRepeat
+	focusSeekBar
 )
 
 func (m *Model) renderShuffle() string {
@@ -133,11 +135,29 @@ func (m *Model) renderRepeat() string {
 	return repeat
 }
 
-func renderSeekBar() string {
-	e := 10
-	r := 15
-	elapsed := strings.Repeat(Theme.Player.ProgressBar.Elapsed.Render("━"), e)
-	remaing := strings.Repeat(Theme.Player.ProgressBar.Remaining.Render("━"), r)
+func (m *Model) renderSeekBar() string {
+	e := m.player.Position()
+	r := m.player.Duration()
 
-	return elapsed + Theme.Player.ProgressBar.Elapsed.Render("●") + remaing
+	var progress float64
+	if r > 0 {
+		progress = float64(e) / float64(r)
+	}
+	progress = max(0, min(1, progress))
+
+	width := 30
+	filled := int(progress * float64(width-1))
+
+	elapsed := strings.Repeat(Theme.Player.ProgressBar.Elapsed.Render("━"), filled)
+	remaing := strings.Repeat(Theme.Player.ProgressBar.Remaining.Render("━"), width-1)
+
+	p := "●"
+	var point string
+	if m.focus == focusProgressBar && m.playlist.focus == focusSeekBar {
+		point = Theme.Player.ProgressBar.Active.Render(p)
+	} else {
+		point = Theme.Player.ProgressBar.Elapsed.Render(p)
+	}
+
+	return elapsed + point + remaing
 }
