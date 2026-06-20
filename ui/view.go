@@ -10,13 +10,16 @@ import (
 )
 
 func (m Model) View() tea.View {
-	list := lipgloss.NewStyle().Margin(1, 2).Render(m.playlist.List.View())
+	var list string
+	if m.showList {
+		list = lipgloss.NewStyle().Margin(1, 2).Render(m.playlist.List.View())
+	}
 
 	selected := lipgloss.NewStyle().
-		Width(m.window.width - 1).
-		Height((m.window.height / 2) / 2).
 		AlignHorizontal(lipgloss.Right).
 		AlignVertical(lipgloss.Bottom).
+		Width(m.window.width/2 - 1).
+		Height((m.window.height / 2) / 2).
 		Render(m.playlist.renderSelectedTrack() + "\n" + m.playlist.renderProgressBar())
 
 	view := tea.NewView(lipgloss.JoinVertical(lipgloss.Left, list, selected))

@@ -20,6 +20,7 @@ type Model struct {
 	playlist *Playlist
 	window   window
 	focus    Focus
+	showList bool
 }
 
 func (m Model) Init() tea.Cmd {
@@ -35,5 +36,6 @@ func NewModel() (Model, error) {
 		playlist: p,
 		window:   window{},
 		focus:    focusLeft,
+		showList: true,
 	}, nil
 }
