@@ -47,11 +47,16 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 			m.playlist.repeat = !m.playlist.repeat
 
 		case "right":
-			if m.focus == focusProgressBar {
-				m.playlist.focus = (m.playlist.focus + 1) % 5
+			if m.focus == focusProgressBar && m.playlist.focus == focusSeekBar {
+				m.player.Seek(m.player.Position() + 5)
+			} else if m.focus == focusProgressBar {
+				m.playlist.focus = (m.playlist.focus + 1) % 6
 			}
 
 		case "left":
+			if m.focus == focusProgressBar && m.playlist.focus == focusSeekBar {
+				m.player.Seek(m.player.Position() - 5)
+			}
 			if m.focus == focusProgressBar && m.playlist.focus > 0 {
 				m.playlist.focus--
 			}

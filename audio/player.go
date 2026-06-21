@@ -139,3 +139,20 @@ func (p *Player) TogglePause() {
 	p.ctrl.Paused = !p.ctrl.Paused
 	p.paused = !p.paused
 }
+
+func (p *Player) Seek(d time.Duration) error {
+	speaker.Lock()
+	defer speaker.Unlock()
+	if p.streamer == nil {
+		return nil
+	}
+
+	pos := p.format.SampleRate.D(p.streamer.Position())
+	n := max(0, p.format.SampleRate.N(pos+d))
+
+	if n >= p.streamer.Len() {
+		n = p.streamer.Len() - 1
+	}
+
+	return p.streamer.Seek(n)
+}
