@@ -116,3 +116,26 @@ func (p *Player) Duration() time.Duration {
 func (p *Player) TrackDone() bool {
 	return p.trackDone.Load()
 }
+
+func (p *Player) IsPlaying() bool {
+	p.mu.Lock()
+	defer p.mu.Unlock()
+	return p.playing
+}
+
+// IsPaused return true if playing is paused.
+func (p *Player) IsPaused() bool {
+	p.mu.Lock()
+	defer p.mu.Unlock()
+	return p.paused
+}
+
+func (p *Player) TogglePause() {
+	p.mu.Lock()
+	defer p.mu.Unlock()
+	if p.ctrl == nil {
+		return
+	}
+	p.ctrl.Paused = !p.ctrl.Paused
+	p.paused = !p.paused
+}

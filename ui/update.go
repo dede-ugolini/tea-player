@@ -37,8 +37,11 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 		case "z":
 			m.playlist.ToggleShuffle()
 
-		case " ":
-			m.playlist.paused = !m.playlist.paused
+		case "space":
+			m.player.TogglePause()
+
+		case "s":
+			m.player.Stop()
 
 		case "r":
 			m.playlist.repeat = !m.playlist.repeat
