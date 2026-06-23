@@ -18,6 +18,30 @@ func (m Model) View() tea.View {
 		list = lipgloss.NewStyle().Margin(1, 2).Render(m.playlist.List.View())
 	}
 
+	header := lipgloss.PlaceHorizontal(m.window.width, lipgloss.Center, renderTitle())
+	sections := m.renderSections()
+
+	app := lipgloss.JoinVertical(lipgloss.Top, header, lipgloss.JoinHorizontal(lipgloss.Center, list, sections))
+
+	view := tea.NewView(app)
+	view.AltScreen = true
+
+	return view
+}
+
+func renderTitle() string {
+	title := []string{
+		"██████╗ ███╗   ███╗██╗   ██╗███████╗██╗ ██████╗",
+		"██╔══██╗████╗ ████║██║   ██║██╔════╝██║██╔════╝",
+		"██║  ██║██╔████╔██║██║   ██║███████╗██║██║     ",
+		"██║  ██║██║╚██╔╝██║██║   ██║╚════██║██║██║     ",
+		"██████╔╝██║ ╚═╝ ██║╚██████╔╝███████║██║╚██████╗",
+		"╚═════╝ ╚═╝     ╚═╝ ╚═════╝ ╚══════╝╚═╝ ╚═════╝",
+	}
+	return strings.Join(title, "\n")
+}
+
+func (m Model) renderSections() string {
 	mainWidth := m.window.width / 2
 	sections := []string{
 		lipgloss.PlaceHorizontal(mainWidth, lipgloss.Center, m.playlist.renderSelectedTrack()),
@@ -26,29 +50,24 @@ func (m Model) View() tea.View {
 		lipgloss.PlaceHorizontal(mainWidth, lipgloss.Center, m.renderControls()),
 		lipgloss.PlaceHorizontal(mainWidth, lipgloss.Center, m.renderVolume()),
 	}
-
 	if m.err != nil {
-		sections = append(sections, Theme.Message.Error.Render(fmt.Sprintf("ERR: %s", m.err)))
+		sections = append(sections, lipgloss.PlaceHorizontal(mainWidth, lipgloss.Center, Theme.Message.Error.Render(fmt.Sprintf("ERR: %s", m.err))))
 	}
-
-	content := strings.Join(sections, "\n")
-
-	app := lipgloss.JoinHorizontal(lipgloss.Center, list, content)
-
-	view := tea.NewView(app)
-	view.AltScreen = true
-
-	return view
+	return strings.Join(sections, "\n")
 }
 
 func (p *Playlist) renderSelectedTrack() string {
 	return p.Tracks[p.CurrentTrackPosition].title
 }
 
-func (m Model) renderSpectrum() string {
-	bands := m.vis.Analyze(m.player.Samples())
+func (m *Model) renderSpectrum() string {
+	samples, err := m.player.Samples()
+	if err != nil {
+		m.err = err
+	}
+	bands := m.vis.Analyze(samples)
 	spectrum := m.vis.Render(bands)
-	return lipgloss.NewStyle().Width(m.window.width).Align(lipgloss.Center).Render(spectrum)
+	return spectrum
 }
 
 func (m *Model) renderVolume() string {
