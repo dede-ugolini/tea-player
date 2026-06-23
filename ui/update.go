@@ -12,6 +12,10 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 	case tickMsg:
 		if m.player.TrackDone() {
 			m.playlist.NextTrack()
+			err := m.player.Play(m.playlist.Tracks[m.playlist.CurrentTrackPosition].path)
+			if err != nil {
+				m.err = err
+			}
 		}
 		return m, tick()
 
@@ -22,7 +26,10 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 			m.playlist.history = append(m.playlist.history, m.playlist.CurrentTrackPosition)
 			m.playlist.CurrentTrackPosition = m.playlist.List.Index()
 
-			m.player.Play(m.playlist.Tracks[m.playlist.CurrentTrackPosition].path)
+			err := m.player.Play(m.playlist.Tracks[m.playlist.CurrentTrackPosition].path)
+			if err != nil {
+				m.err = err
+			}
 
 		case "q", "ctrl+c":
 			m.player.Close()
