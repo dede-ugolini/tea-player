@@ -166,7 +166,12 @@ func (m *Model) renderBackward() string {
 }
 
 func (m *Model) renderPlay() string {
-	p := "󰏤"
+	var p string
+	if m.player.IsPaused() {
+		p = ""
+	} else {
+		p = "󰏤"
+	}
 	play := p
 
 	if m.focus == focusProgressBar && m.playlist.focus == focusPlayPause {
@@ -174,7 +179,7 @@ func (m *Model) renderPlay() string {
 		return play
 	}
 
-	if m.playlist.paused {
+	if m.player.IsPaused() {
 		play = Theme.Player.Controls.Active.Render(p)
 	}
 	return play
