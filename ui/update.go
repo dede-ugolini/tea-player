@@ -40,7 +40,7 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 			return m, tea.Quit
 
 		case "tab":
-			m.focus = (m.focus + 1) % 3
+			m.focus = (m.focus + 1) % 2
 			return m, nil
 
 		case "n":
@@ -81,7 +81,7 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 					m.err = err
 				}
 			} else if m.focus == focusProgressBar {
-				m.playlist.focus = (m.playlist.focus + 1) % 6
+				m.playlist.focus = (m.playlist.focus + 1) % 5
 			}
 
 		case "left":
@@ -89,8 +89,8 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 				if err := m.player.Seek(-5 * time.Second); err != nil {
 					m.err = err
 				}
-			} else if m.focus == focusProgressBar && m.playlist.focus > 0 {
-				m.playlist.focus--
+			} else if m.focus == focusProgressBar {
+				m.playlist.focus = (m.playlist.focus - 1 + 6) % 6
 			}
 
 		case "pgdown":
@@ -105,6 +105,16 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 				if err := m.player.Seek(-30 * time.Second); err != nil {
 					m.err = err
 				}
+			}
+
+		case "up":
+			if m.focus == focusProgressBar && m.playlist.focus != focusSeekBar {
+				m.playlist.focus = focusSeekBar
+			}
+
+		case "down":
+			if m.focus == focusProgressBar && m.playlist.focus == focusSeekBar {
+				m.playlist.focus = focusShuffle
 			}
 
 		case "shift+up":

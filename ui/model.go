@@ -18,7 +18,6 @@ type Focus int
 
 const (
 	focusLeft = iota
-	focusRight
 	focusProgressBar
 )
 
