@@ -44,9 +44,15 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 
 		case "n":
 			m.playlist.NextTrack()
+			if err := m.player.Play(m.playlist.CurrentTrack().Path()); err != nil {
+				m.err = err
+			}
 
 		case "p":
 			m.playlist.PrevTrack()
+			if err := m.player.Play(m.playlist.CurrentTrack().Path()); err != nil {
+				m.err = err
+			}
 
 		case "z":
 			m.playlist.ToggleShuffle()
