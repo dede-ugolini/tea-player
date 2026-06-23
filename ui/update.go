@@ -1,6 +1,10 @@
 package ui
 
-import tea "charm.land/bubbletea/v2"
+import (
+	"time"
+
+	tea "charm.land/bubbletea/v2"
+)
 
 func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 	switch msg := msg.(type) {
@@ -54,14 +58,14 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 
 		case "right":
 			if m.focus == focusProgressBar && m.playlist.focus == focusSeekBar {
-				m.player.Seek(m.player.Position() + 5)
+				m.player.Seek(5 * time.Second)
 			} else if m.focus == focusProgressBar {
 				m.playlist.focus = (m.playlist.focus + 1) % 6
 			}
 
 		case "left":
 			if m.focus == focusProgressBar && m.playlist.focus == focusSeekBar {
-				m.player.Seek(m.player.Position() - 5)
+				m.player.Seek(-5 * time.Second)
 			}
 			if m.focus == focusProgressBar && m.playlist.focus > 0 {
 				m.playlist.focus--
@@ -74,6 +78,7 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 		m.window.height = msg.Height
 		m.window.width = msg.Width
 		m.playlist.List.SetSize(msg.Width/2, msg.Height/2)
+		m.ready = true
 	}
 
 	if m.focus == focusLeft {

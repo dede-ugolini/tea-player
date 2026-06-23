@@ -10,7 +10,7 @@ import (
 	"charm.land/lipgloss/v2"
 )
 
-var Theme = styles.NewDefaultTheme()
+var Theme = styles.NewCatppuccinTheme()
 
 func (m Model) View() tea.View {
 	var list string
@@ -21,7 +21,13 @@ func (m Model) View() tea.View {
 	header := lipgloss.PlaceHorizontal(m.window.width, lipgloss.Center, renderTitle())
 	sections := m.renderSections()
 
-	app := lipgloss.JoinVertical(lipgloss.Top, header, lipgloss.JoinHorizontal(lipgloss.Center, list, sections))
+	var app string
+
+	if m.showList {
+		app = lipgloss.JoinVertical(lipgloss.Top, header, lipgloss.JoinHorizontal(lipgloss.Center, list, sections))
+	} else {
+		app = lipgloss.JoinVertical(lipgloss.Top, header, lipgloss.Place(m.window.width, m.window.height, lipgloss.Center, lipgloss.Center, sections))
+	}
 
 	view := tea.NewView(app)
 	view.AltScreen = true
@@ -30,6 +36,14 @@ func (m Model) View() tea.View {
 }
 
 func renderTitle() string {
+	colors := []string{
+		"#89B4FA", // Blue
+		"#74C7EC", // Sapphire
+		"#89DCEB", // Sky
+		"#94E2D5", // Teal
+		"#A6E3A1", // Green
+		"#F9E2AF", // Yellow
+	}
 	title := []string{
 		"██████╗ ███╗   ███╗██╗   ██╗███████╗██╗ ██████╗",
 		"██╔══██╗████╗ ████║██║   ██║██╔════╝██║██╔════╝",
@@ -38,7 +52,12 @@ func renderTitle() string {
 		"██████╔╝██║ ╚═╝ ██║╚██████╔╝███████║██║╚██████╗",
 		"╚═════╝ ╚═╝     ╚═╝ ╚═════╝ ╚══════╝╚═╝ ╚═════╝",
 	}
-	return strings.Join(title, "\n")
+
+	for i, e := range title {
+		title[i] = lipgloss.NewStyle().Foreground(lipgloss.Color(colors[i])).Render(e)
+	}
+
+	return lipgloss.NewStyle().Foreground(lipgloss.Green).Render(strings.Join(title, "\n"))
 }
 
 func (m Model) renderSections() string {
@@ -176,6 +195,10 @@ func (m *Model) renderRepeat() string {
 }
 
 func (m *Model) renderSeekBar() string {
+	if !m.ready {
+		return ""
+	}
+
 	e := m.player.Position()
 	r := m.player.Duration()
 
@@ -185,11 +208,11 @@ func (m *Model) renderSeekBar() string {
 	}
 	progress = max(0, min(1, progress))
 
-	width := 30
+	width := m.window.width / 2
 	filled := int(progress * float64(width-1))
 
 	elapsed := strings.Repeat(Theme.Player.ProgressBar.Elapsed.Render("━"), filled)
-	remaing := strings.Repeat(Theme.Player.ProgressBar.Remaining.Render("━"), width-1)
+	remaing := strings.Repeat(Theme.Player.ProgressBar.Remaining.Render("━"), width-1-filled)
 
 	p := "●"
 	var point string

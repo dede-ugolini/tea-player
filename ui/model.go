@@ -30,6 +30,7 @@ type Model struct {
 	focus    Focus
 	showList bool
 	err      error
+	ready    bool
 }
 
 type tickMsg time.Time
