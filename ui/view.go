@@ -18,7 +18,7 @@ func (m Model) View() tea.View {
 		list = lipgloss.NewStyle().Margin(1, 2).Render(m.playlist.List.View())
 	}
 
-	header := lipgloss.PlaceHorizontal(m.window.width, lipgloss.Center, renderTitle())
+	header := m.renderHeader()
 	sections := m.renderSections()
 
 	var app string
@@ -35,6 +35,11 @@ func (m Model) View() tea.View {
 	return view
 }
 
+func (m Model) renderHeader() string {
+	header := lipgloss.PlaceHorizontal(m.window.width, lipgloss.Center, renderTitle())
+	return lipgloss.NewStyle().MarginTop(1).Render(header)
+}
+
 func renderTitle() string {
 	colors := []string{
 		"#89B4FA", // Blue
@@ -44,13 +49,23 @@ func renderTitle() string {
 		"#A6E3A1", // Green
 		"#F9E2AF", // Yellow
 	}
+	/*
+		title := []string{
+			"██████╗ ███╗   ███╗██╗   ██╗███████╗██╗ ██████╗",
+			"██╔══██╗████╗ ████║██║   ██║██╔════╝██║██╔════╝",
+			"██║  ██║██╔████╔██║██║   ██║███████╗██║██║     ",
+			"██║  ██║██║╚██╔╝██║██║   ██║╚════██║██║██║     ",
+			"██████╔╝██║ ╚═╝ ██║╚██████╔╝███████║██║╚██████╗",
+			"╚═════╝ ╚═╝     ╚═╝ ╚═════╝ ╚══════╝╚═╝ ╚═════╝",
+		}
+	*/
 	title := []string{
-		"██████╗ ███╗   ███╗██╗   ██╗███████╗██╗ ██████╗",
-		"██╔══██╗████╗ ████║██║   ██║██╔════╝██║██╔════╝",
-		"██║  ██║██╔████╔██║██║   ██║███████╗██║██║     ",
-		"██║  ██║██║╚██╔╝██║██║   ██║╚════██║██║██║     ",
-		"██████╔╝██║ ╚═╝ ██║╚██████╔╝███████║██║╚██████╗",
-		"╚═════╝ ╚═╝     ╚═╝ ╚═════╝ ╚══════╝╚═╝ ╚═════╝",
+		"████████╗███████╗ █████╗     ██████╗ ██╗      █████╗ ██╗   ██╗███████╗██████╗ ",
+		"╚══██╔══╝██╔════╝██╔══██╗    ██╔══██╗██║     ██╔══██╗╚██╗ ██╔╝██╔════╝██╔══██╗",
+		"   ██║   █████╗  ███████║    ██████╔╝██║     ███████║ ╚████╔╝ █████╗  ██████╔╝",
+		"   ██║   ██╔══╝  ██╔══██║    ██╔═══╝ ██║     ██╔══██║  ╚██╔╝  ██╔══╝  ██╔══██╗",
+		"   ██║   ███████╗██║  ██║    ██║     ███████╗██║  ██║   ██║   ███████╗██║  ██║",
+		"   ╚═╝   ╚══════╝╚═╝  ╚═╝    ╚═╝     ╚══════╝╚═╝  ╚═╝   ╚═╝   ╚══════╝╚═╝  ╚═╝",
 	}
 
 	for i, e := range title {
@@ -63,7 +78,7 @@ func renderTitle() string {
 func (m Model) renderSections() string {
 	mainWidth := m.window.width / 2
 	sections := []string{
-		lipgloss.PlaceHorizontal(mainWidth, lipgloss.Center, m.playlist.renderSelectedTrack()),
+		// lipgloss.PlaceHorizontal(mainWidth, lipgloss.Center, m.playlist.renderSelectedTrack()),
 		lipgloss.PlaceHorizontal(mainWidth, lipgloss.Center, m.renderSpectrum()),
 		lipgloss.PlaceHorizontal(mainWidth, lipgloss.Center, m.renderSeekBar()),
 		lipgloss.PlaceHorizontal(mainWidth, lipgloss.Center, m.renderControls()),
@@ -85,7 +100,7 @@ func (m *Model) renderSpectrum() string {
 		m.err = err
 	}
 	bands := m.vis.Analyze(samples)
-	spectrum := m.vis.Render(bands)
+	spectrum := m.vis.Render(bands, 5)
 	return spectrum
 }
 
