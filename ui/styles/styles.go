@@ -19,13 +19,24 @@ type ControlsTheme struct {
 	Normal  lipgloss.Style
 }
 
+type VolumeTheme struct {
+	Filled lipgloss.Style
+	Empty  lipgloss.Style
+}
+
 type PlayerTheme struct {
 	ProgressBar ProgressBarTheme
 	Controls    ControlsTheme
+	Volume      VolumeTheme
+}
+
+type MessageTheme struct {
+	Error lipgloss.Style
 }
 
 type Theme struct {
-	Player PlayerTheme
+	Player  PlayerTheme
+	Message MessageTheme
 }
 
 func NewDefaultTheme() Theme {
@@ -42,6 +53,14 @@ func NewDefaultTheme() Theme {
 					Foreground(lipgloss.Color("7")),
 			},
 
+			Volume: VolumeTheme{
+				Filled: lipgloss.NewStyle().
+					Foreground(lipgloss.Color("10")),
+
+				Empty: lipgloss.NewStyle().
+					Foreground(lipgloss.Color("8")),
+			},
+
 			Controls: ControlsTheme{
 				Active: lipgloss.NewStyle().
 					Foreground(lipgloss.Color("10")).
@@ -54,6 +73,10 @@ func NewDefaultTheme() Theme {
 				Normal: lipgloss.NewStyle().
 					Foreground(lipgloss.Color("7")),
 			},
+		},
+		Message: MessageTheme{
+			Error: lipgloss.NewStyle().
+				Foreground(lipgloss.ANSIColor(9)),
 		},
 	}
 }

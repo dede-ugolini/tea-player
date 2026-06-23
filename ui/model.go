@@ -25,9 +25,11 @@ const (
 type Model struct {
 	player   *audio.Player
 	playlist *Playlist
+	vis      *Visualizer
 	window   window
 	focus    Focus
 	showList bool
+	err      error
 }
 
 type tickMsg time.Time
@@ -50,10 +52,14 @@ func NewModel() (Model, error) {
 
 	sr := beep.SampleRate(44100)
 	pl, err := audio.NewPlayer(sr)
+	if err != nil {
+		return Model{}, err
+	}
 
 	return Model{
 		player:   pl,
 		playlist: p,
+		vis:      NewVisualizer(44100),
 		window:   window{},
 		focus:    focusLeft,
 		showList: true,
