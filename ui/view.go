@@ -85,6 +85,7 @@ func (m Model) renderSections() string {
 		lipgloss.PlaceHorizontal(mainWidth, lipgloss.Center, m.renderSeekBar()),
 		lipgloss.PlaceHorizontal(mainWidth, lipgloss.Center, m.renderControls()),
 		lipgloss.PlaceHorizontal(mainWidth, lipgloss.Center, m.renderVolume()),
+		lipgloss.PlaceHorizontal(mainWidth, lipgloss.Center, m.renderEQ()),
 	}
 	if m.err != nil {
 		sections = append(sections, lipgloss.PlaceHorizontal(mainWidth, lipgloss.Center, Theme.Message.Error.Render(fmt.Sprintf("ERR: %s", m.err))))
@@ -94,6 +95,23 @@ func (m Model) renderSections() string {
 
 func (p *Playlist) renderSelectedTrack() string {
 	return p.CurrentTrack().Name()
+}
+
+func (m Model) renderEQ() string {
+	labels := [10]string{"70", "180", "320", "600", "1k", "3k", "6k", "12k", "14k", "16k"}
+	bands := m.player.EQBands()
+	parts := make([]string, len(labels))
+
+	for i, label := range labels {
+		style := Theme.Equalizer.Inactive
+		if m.focus == focusEqualizer {
+			style = Theme.Equalizer.Active
+			label = fmt.Sprintf("%+.0f", bands[i])
+		}
+		parts[i] = style.Render(label)
+	}
+
+	return "EQ  " + strings.Join(parts, " ")
 }
 
 func (m *Model) renderSpectrum() string {

@@ -69,11 +69,17 @@ type HeaderTheme struct {
 	Colors []lipgloss.Style
 }
 
+type EqualizerTheme struct {
+	Active   lipgloss.Style
+	Inactive lipgloss.Style
+}
+
 type Theme struct {
-	Player   PlayerTheme
-	Message  MessageTheme
-	Spectrum SpectrumTheme
-	Header   HeaderTheme
+	Player    PlayerTheme
+	Message   MessageTheme
+	Spectrum  SpectrumTheme
+	Header    HeaderTheme
+	Equalizer EqualizerTheme
 }
 
 func NewDefaultTheme() Theme {
@@ -130,14 +136,25 @@ func NewDefaultTheme() Theme {
 				lipgloss.NewStyle().
 					Foreground(lipgloss.ANSIColor(1)),
 				lipgloss.NewStyle().
-					Foreground(lipgloss.ANSIColor(2)),
+					Foreground(lipgloss.ANSIColor(1)),
 				lipgloss.NewStyle().
-					Foreground(lipgloss.ANSIColor(3)),
+					Foreground(lipgloss.ANSIColor(4)),
 				lipgloss.NewStyle().
 					Foreground(lipgloss.ANSIColor(4)),
 				lipgloss.NewStyle().
 					Foreground(lipgloss.ANSIColor(5)),
+				lipgloss.NewStyle().
+					Foreground(lipgloss.ANSIColor(5)),
+				lipgloss.NewStyle().
+					Foreground(lipgloss.ANSIColor(5)),
 			},
+		},
+		Equalizer: EqualizerTheme{
+			Active: lipgloss.NewStyle().
+				Foreground(lipgloss.ANSIColor(11)),
+
+			Inactive: lipgloss.NewStyle().
+				Foreground(lipgloss.ANSIColor(8)),
 		},
 	}
 }
@@ -190,6 +207,22 @@ func NewCatppuccinTheme() Theme {
 
 			Low: lipgloss.NewStyle().
 				Foreground(ctpGreen),
+		},
+		Header: HeaderTheme{
+			Colors: []lipgloss.Style{
+				lipgloss.NewStyle().
+					Foreground(ctpRed),
+				lipgloss.NewStyle().
+					Foreground(ctpPeach),
+				lipgloss.NewStyle().
+					Foreground(ctpYellow),
+				lipgloss.NewStyle().
+					Foreground(ctpGreen),
+				lipgloss.NewStyle().
+					Foreground(ctpTeal),
+				lipgloss.NewStyle().
+					Foreground(ctpBlue),
+			},
 		},
 	}
 }
