@@ -6,6 +6,42 @@ import (
 	tea "charm.land/bubbletea/v2"
 )
 
+func (m *Model) handleKeyEnter() {
+	if m.focus == focusProgressBar {
+		switch m.playlist.focus {
+
+		case focusShuffle:
+			m.playlist.ToggleShuffle()
+
+		case focusBackward:
+			m.playlist.PrevTrack()
+			if err := m.player.Play(m.playlist.CurrentTrack().Path()); err != nil {
+				m.err = err
+			}
+
+		case focusPlayPause:
+			m.player.TogglePause()
+
+		case focusForward:
+			m.playlist.NextTrack()
+			if err := m.player.Play(m.playlist.CurrentTrack().Path()); err != nil {
+				m.err = err
+			}
+
+		case focusRepeat:
+			m.playlist.ToggleRepeat()
+		}
+	} else {
+		m.playlist.history = append(m.playlist.history, m.playlist.CurrentTrackPosition)
+		m.playlist.CurrentTrackPosition = m.playlist.List.Index()
+
+		err := m.player.Play(m.playlist.CurrentTrack().Path())
+		if err != nil {
+			m.err = err
+		}
+	}
+}
+
 func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 	switch msg := msg.(type) {
 
@@ -26,14 +62,7 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 		switch msg.String() {
 
 		case "enter":
-
-			m.playlist.history = append(m.playlist.history, m.playlist.CurrentTrackPosition)
-			m.playlist.CurrentTrackPosition = m.playlist.List.Index()
-
-			err := m.player.Play(m.playlist.CurrentTrack().Path())
-			if err != nil {
-				m.err = err
-			}
+			m.handleKeyEnter()
 
 		case "q", "ctrl+c":
 			m.player.Close()

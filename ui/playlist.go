@@ -190,6 +190,10 @@ func (p *Playlist) NextTrack() {
 	}
 }
 
+func (p *Playlist) ToggleRepeat() {
+	p.repeat = !p.repeat
+}
+
 func (p *Playlist) ToggleShuffle() {
 	p.shuffle = !p.shuffle
 	if p.shuffle {
