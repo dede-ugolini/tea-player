@@ -34,6 +34,14 @@ func (t Track) Title() string {
 	return t.title
 }
 
+func (t Track) Path() string {
+	return t.path
+}
+
+func (t Track) Name() string {
+	return t.title
+}
+
 // Description returns formatted album and genre info for display.
 func (t Track) Description() string {
 	var d strings.Builder
@@ -71,7 +79,7 @@ func (d *trackDelegate) Render(w io.Writer, m list.Model, index int, item list.I
 }
 
 func (d *trackDelegate) isCurrentTrack(track Track) bool {
-	return track.path != "" && track.path == d.playlist.Tracks[d.playlist.CurrentTrackPosition].path
+	return track.path != "" && track.path == d.playlist.CurrentTrack().Path()
 }
 
 func (d *trackDelegate) applyHighlight(isSelected bool) func() {
@@ -149,6 +157,10 @@ func NewPlaylist(path string) (*Playlist, error) {
 	p.List.SetShowHelp(false)
 
 	return p, nil
+}
+
+func (p *Playlist) CurrentTrack() Track {
+	return p.Tracks[p.CurrentTrackPosition]
 }
 
 func (p *Playlist) PrevTrack() {

@@ -14,8 +14,7 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 			if !m.playlist.repeat {
 				m.playlist.NextTrack()
 			}
-			path := m.playlist.Tracks[m.playlist.CurrentTrackPosition].path
-			err := m.player.Play(path)
+			err := m.player.Play(m.playlist.CurrentTrack().Path())
 			if err != nil {
 				m.err = err
 			}
@@ -30,7 +29,7 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 			m.playlist.history = append(m.playlist.history, m.playlist.CurrentTrackPosition)
 			m.playlist.CurrentTrackPosition = m.playlist.List.Index()
 
-			err := m.player.Play(m.playlist.Tracks[m.playlist.CurrentTrackPosition].path)
+			err := m.player.Play(m.playlist.CurrentTrack().Path())
 			if err != nil {
 				m.err = err
 			}
