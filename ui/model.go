@@ -46,7 +46,7 @@ func tick() tea.Cmd {
 }
 
 func NewModel() (Model, error) {
-	p, err := NewPlaylist(".")
+	p, err := NewPlaylist("musics/")
 	if err != nil {
 		return Model{}, err
 	}
