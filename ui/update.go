@@ -26,6 +26,7 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 		switch msg.String() {
 
 		case "enter":
+
 			m.playlist.history = append(m.playlist.history, m.playlist.CurrentTrackPosition)
 			m.playlist.CurrentTrackPosition = m.playlist.List.Index()
 
@@ -74,16 +75,19 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 
 		case "right":
 			if m.focus == focusProgressBar && m.playlist.focus == focusSeekBar {
-				_ = m.player.Seek(5 * time.Second)
+				if err := m.player.Seek(5 * time.Second); err != nil {
+					m.err = err
+				}
 			} else if m.focus == focusProgressBar {
 				m.playlist.focus = (m.playlist.focus + 1) % 6
 			}
 
 		case "left":
 			if m.focus == focusProgressBar && m.playlist.focus == focusSeekBar {
-				_ = m.player.Seek(-5 * time.Second)
-			}
-			if m.focus == focusProgressBar && m.playlist.focus > 0 {
+				if err := m.player.Seek(-5 * time.Second); err != nil {
+					m.err = err
+				}
+			} else if m.focus == focusProgressBar && m.playlist.focus > 0 {
 				m.playlist.focus--
 			}
 
