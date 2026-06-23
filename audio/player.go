@@ -1,6 +1,8 @@
 package audio
 
 import (
+	"errors"
+	"math"
 	"os"
 	"sync"
 	"sync/atomic"
@@ -11,14 +13,39 @@ import (
 	"github.com/gopxl/beep/v2/speaker"
 )
 
+type volumeStreamer struct {
+	src    beep.Streamer
+	volume atomic.Int64
+}
+
+func (v *volumeStreamer) Stream(samples [][2]float64) (n int, ok bool) {
+	n, ok = v.src.Stream(samples)
+	if !ok {
+		return n, false
+	}
+	gain := math.Pow(2, math.Float64frombits(uint64(v.volume.Load()))/6)
+	for i := range samples[:n] {
+		samples[i][0] *= gain
+		samples[i][1] *= gain
+	}
+	return n, true
+}
+
+func (v *volumeStreamer) Err() error {
+	return v.src.Err()
+}
+
 type Player struct {
 	mu        sync.Mutex
 	sr        beep.SampleRate
 	ctrl      *beep.Ctrl
+	vol       *volumeStreamer
 	streamer  beep.StreamSeekCloser
 	format    beep.Format
+	tap       *Tap
 	file      *os.File
 	trackDone atomic.Bool
+	volume    float64
 	playing   bool
 	paused    bool
 }
@@ -78,7 +105,10 @@ func (p *Player) Play(path string) error {
 		s = beep.Resample(4, format.SampleRate, p.sr, s)
 	}
 
-	p.ctrl = &beep.Ctrl{Streamer: p.streamer}
+	p.tap = NewTap(s, 2048)
+	p.vol = &volumeStreamer{src: p.tap}
+	p.vol.volume.Store(int64(math.Float64bits(p.volume)))
+	p.ctrl = &beep.Ctrl{Streamer: p.vol}
 	p.playing = true
 	p.paused = false
 
@@ -155,4 +185,29 @@ func (p *Player) Seek(d time.Duration) error {
 	}
 
 	return p.streamer.Seek(n)
+}
+
+func (p *Player) Volume() float64 {
+	p.mu.Lock()
+	defer p.mu.Unlock()
+	return p.volume
+}
+
+func (p *Player) SetVolume(gain float64) {
+	p.volume = max(min(gain, 6), -30)
+	speaker.Lock()
+	if p.vol != nil {
+		p.vol.volume.Store(int64(math.Float64bits(p.volume)))
+	}
+	speaker.Unlock()
+}
+
+func (p *Player) Samples() ([]float64, error) {
+	p.mu.Lock()
+	tap := p.tap
+	p.mu.Unlock()
+	if tap == nil {
+		return nil, errors.New("Tap needs to be initialized")
+	}
+	return tap.Samples(2048), nil
 }
