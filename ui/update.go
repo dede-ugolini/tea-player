@@ -91,6 +91,20 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 				m.playlist.focus--
 			}
 
+		case "pgdown":
+			if m.focus == focusProgressBar && m.playlist.focus == focusSeekBar {
+				if err := m.player.Seek(30 * time.Second); err != nil {
+					m.err = err
+				}
+			}
+
+		case "pgup":
+			if m.focus == focusProgressBar && m.playlist.focus == focusSeekBar {
+				if err := m.player.Seek(-30 * time.Second); err != nil {
+					m.err = err
+				}
+			}
+
 		case "shift+up":
 			m.vis.height = max(m.vis.height+3, 1)
 
