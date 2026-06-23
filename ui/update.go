@@ -67,10 +67,10 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 			m.playlist.repeat = !m.playlist.repeat
 
 		case "+", "=":
-			m.player.SetVolume(m.player.Volume() + 1)
+			m.player.SetVolume(m.player.Volume() + 5)
 
 		case "-":
-			m.player.SetVolume(m.player.Volume() - 1)
+			m.player.SetVolume(m.player.Volume() - 5)
 
 		case "right":
 			if m.focus == focusProgressBar && m.playlist.focus == focusSeekBar {
@@ -88,10 +88,10 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 			}
 
 		case "shift+up":
-			m.vis.height = max(m.vis.height+1, 1)
+			m.vis.height = max(m.vis.height+3, 1)
 
 		case "shift+down":
-			m.vis.height = max(m.vis.height-1, 1)
+			m.vis.height = max(m.vis.height-3, 1)
 
 		case "shift+left":
 			m.vis.width = max(m.vis.width-1, 1)
