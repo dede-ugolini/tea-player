@@ -6,6 +6,7 @@ import (
 	"os"
 	"path/filepath"
 	"strings"
+	"time"
 
 	"charm.land/bubbles/v2/list"
 	"charm.land/lipgloss/v2"
@@ -114,6 +115,8 @@ type Playlist struct {
 	OrderPosition        []int
 	focus                focus
 	CurrentTrackPosition int
+	backwardFlashUntil   time.Time
+	forwardFlashUntil    time.Time
 	shuffle              bool
 	repeat               bool
 	paused               bool

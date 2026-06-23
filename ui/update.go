@@ -45,12 +45,14 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 
 		case "n":
 			m.playlist.NextTrack()
+			m.playlist.forwardFlashUntil = time.Now().Add(300 * time.Millisecond)
 			if err := m.player.Play(m.playlist.CurrentTrack().Path()); err != nil {
 				m.err = err
 			}
 
 		case "p":
 			m.playlist.PrevTrack()
+			m.playlist.backwardFlashUntil = time.Now().Add(300 * time.Millisecond)
 			if err := m.player.Play(m.playlist.CurrentTrack().Path()); err != nil {
 				m.err = err
 			}

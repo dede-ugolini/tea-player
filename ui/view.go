@@ -3,6 +3,7 @@ package ui
 import (
 	"fmt"
 	"strings"
+	"time"
 
 	"playlist/ui/styles"
 
@@ -10,7 +11,7 @@ import (
 	"charm.land/lipgloss/v2"
 )
 
-var Theme = styles.NewCatppuccinTheme()
+var Theme = styles.NewDefaultTheme()
 
 func (m Model) View() tea.View {
 	var list string
@@ -41,14 +42,15 @@ func (m Model) renderHeader() string {
 }
 
 func renderTitle() string {
-	colors := []string{
-		"#89B4FA", // Blue
-		"#74C7EC", // Sapphire
-		"#89DCEB", // Sky
-		"#94E2D5", // Teal
-		"#A6E3A1", // Green
-		"#F9E2AF", // Yellow
-	}
+	/* 	colors := []string{
+	   		"#89B4FA", // Blue
+	   		"#74C7EC", // Sapphire
+	   		"#89DCEB", // Sky
+	   		"#94E2D5", // Teal
+	   		"#A6E3A1", // Green
+	   		"#F9E2AF", // Yellow
+	   	}
+	*/
 	/*
 		title := []string{
 			"██████╗ ███╗   ███╗██╗   ██╗███████╗██╗ ██████╗",
@@ -69,10 +71,10 @@ func renderTitle() string {
 	}
 
 	for i, e := range title {
-		title[i] = lipgloss.NewStyle().Foreground(lipgloss.Color(colors[i])).Render(e)
+		title[i] = Theme.Header.Colors[i].Render(e)
 	}
 
-	return lipgloss.NewStyle().Foreground(lipgloss.Green).Render(strings.Join(title, "\n"))
+	return strings.Join(title, "\n")
 }
 
 func (m Model) renderSections() string {
@@ -91,7 +93,7 @@ func (m Model) renderSections() string {
 }
 
 func (p *Playlist) renderSelectedTrack() string {
-	return p.Tracks[p.CurrentTrackPosition].title
+	return p.CurrentTrack().Name()
 }
 
 func (m *Model) renderSpectrum() string {
@@ -100,7 +102,7 @@ func (m *Model) renderSpectrum() string {
 		m.err = err
 	}
 	bands := m.vis.Analyze(samples)
-	spectrum := m.vis.Render(bands, 5)
+	spectrum := m.vis.Render(bands)
 	return spectrum
 }
 
@@ -159,8 +161,8 @@ func (m *Model) renderBackward() string {
 		return backward
 	}
 
-	if m.playlist.paused {
-		backward = Theme.Player.Controls.Active.Render(b)
+	if time.Now().Before(m.playlist.backwardFlashUntil) {
+		backward = Theme.Player.Controls.Focused.Render(b)
 	}
 	return backward
 }
@@ -194,8 +196,8 @@ func (m *Model) renderForward() string {
 		return forward
 	}
 
-	if m.playlist.paused {
-		forward = Theme.Player.Controls.Active.Render(f)
+	if time.Now().Before(m.playlist.forwardFlashUntil) {
+		return Theme.Player.Controls.Focused.Render(f)
 	}
 	return forward
 }
