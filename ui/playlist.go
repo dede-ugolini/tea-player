@@ -146,6 +146,7 @@ func NewPlaylist(path string) (*Playlist, error) {
 	l := list.New(items, &trackDelegate{DefaultDelegate: list.NewDefaultDelegate(), playlist: p}, 0, 0)
 	l.Title = "CD Tropa do Acerola"
 	p.List = l
+	p.List.SetShowHelp(false)
 
 	return p, nil
 }
