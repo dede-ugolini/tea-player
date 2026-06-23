@@ -1,6 +1,7 @@
 package ui
 
 import (
+	"fmt"
 	"strings"
 
 	"playlist/ui/styles"
@@ -17,16 +18,26 @@ func (m Model) View() tea.View {
 		list = lipgloss.NewStyle().Margin(1, 2).Render(m.playlist.List.View())
 	}
 
-	selected := lipgloss.NewStyle().
-		AlignHorizontal(lipgloss.Center).
-		AlignVertical(lipgloss.Bottom).
-		Width(m.window.width/2 - 1).
-		Height((m.window.height / 2) / 2).
-		Border(lipgloss.NormalBorder()).
-		Render(m.playlist.renderSelectedTrack() + "\n" + m.renderProgressBar())
+	mainWidth := m.window.width / 2
+	sections := []string{
+		lipgloss.PlaceHorizontal(mainWidth, lipgloss.Center, m.playlist.renderSelectedTrack()),
+		lipgloss.PlaceHorizontal(mainWidth, lipgloss.Center, m.renderSpectrum()),
+		lipgloss.PlaceHorizontal(mainWidth, lipgloss.Center, m.renderSeekBar()),
+		lipgloss.PlaceHorizontal(mainWidth, lipgloss.Center, m.renderControls()),
+		lipgloss.PlaceHorizontal(mainWidth, lipgloss.Center, m.renderVolume()),
+	}
 
-	view := tea.NewView(lipgloss.JoinVertical(lipgloss.Left, list, selected))
+	if m.err != nil {
+		sections = append(sections, Theme.Message.Error.Render(fmt.Sprintf("ERR: %s", m.err)))
+	}
+
+	content := strings.Join(sections, "\n")
+
+	app := lipgloss.JoinHorizontal(lipgloss.Center, list, content)
+
+	view := tea.NewView(app)
 	view.AltScreen = true
+
 	return view
 }
 
@@ -34,22 +45,21 @@ func (p *Playlist) renderSelectedTrack() string {
 	return p.Tracks[p.CurrentTrackPosition].title
 }
 
-func (m *Model) renderProgressBar() string {
-	seek := m.renderSeekBar()
+func (m Model) renderSpectrum() string {
+	bands := m.vis.Analyze(m.player.Samples())
+	spectrum := m.vis.Render(bands)
+	return lipgloss.NewStyle().Width(m.window.width).Align(lipgloss.Center).Render(spectrum)
+}
 
-	var sb strings.Builder
+func (m *Model) renderVolume() string {
+	v := m.player.Volume()
+	vol := ((v + 30) / 36) * 100
+	bars := int(vol / 10)
 
-	shuffle := m.renderShuffle()
-	backward := m.renderBackward()
-	play := m.renderPlay()
-	forward := m.renderForward()
-	repeat := m.renderRepeat()
+	filled := strings.Repeat(Theme.Player.Volume.Filled.Render("█"), bars)
+	empty := strings.Repeat(Theme.Player.Volume.Empty.Render("░"), 10-bars)
 
-	sb.WriteString(seek)
-	sb.WriteString("\n")
-	sb.WriteString(shuffle + "  " + backward + "  " + play + "  " + forward + "  " + repeat)
-
-	return sb.String()
+	return "VOL " + filled + empty
 }
 
 const (
@@ -60,6 +70,17 @@ const (
 	focusRepeat
 	focusSeekBar
 )
+
+func (m *Model) renderControls() string {
+	sections := []string{
+		m.renderShuffle(),
+		m.renderBackward(),
+		m.renderPlay(),
+		m.renderForward(),
+		m.renderRepeat(),
+	}
+	return strings.Join(sections, "  ")
+}
 
 func (m *Model) renderShuffle() string {
 	s := "󰒟"
@@ -154,7 +175,7 @@ func (m *Model) renderSeekBar() string {
 	p := "●"
 	var point string
 	if m.focus == focusProgressBar && m.playlist.focus == focusSeekBar {
-		point = Theme.Player.ProgressBar.Active.Render(p)
+		point = Theme.Player.ProgressBar.Active.Foreground(lipgloss.Red).Render(p)
 	} else {
 		point = Theme.Player.ProgressBar.Elapsed.Render(p)
 	}
