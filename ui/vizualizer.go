@@ -32,36 +32,50 @@ func NewVisualizer(sr float64) *Visualizer {
 	}
 }
 
-func (v *Visualizer) Render(bands [numBands]float64) string {
-	// Unicode block elements for bar height (9 levels including space)
+func (v *Visualizer) Render(bands [numBands]float64, height int) string {
+	if height < 1 {
+		height = 1
+	}
 	barBlocks := []string{" ", "▁", "▂", "▃", "▄", "▅", "▆", "▇", "█"}
 
-	var sb strings.Builder
+	var lines []string
+	for row := height - 1; row >= 0; row-- {
+		var sb strings.Builder
+		for i, level := range bands {
+			fullRows := int(level * float64(height))
+			fraction := level*float64(height) - float64(fullRows)
 
-	for i, level := range bands {
-		idx := int(level * float64(len(barBlocks)-1))
-		idx = max(0, min(idx, len(barBlocks)-1))
+			var idx int
+			switch {
+			case row < fullRows:
+				idx = len(barBlocks) - 1
+			case row == fullRows:
+				idx = int(fraction * float64(len(barBlocks)-1))
+			default:
+				idx = 0
+			}
+			idx = max(0, min(idx, len(barBlocks)-1))
 
-		block := barBlocks[idx]
+			block := barBlocks[idx]
 
-		var style lipgloss.Style
+			var style lipgloss.Style
+			switch {
+			case level > 0.75:
+				style = Theme.Spectrum.High
+			case level > 0.45:
+				style = Theme.Spectrum.Mid
+			default:
+				style = Theme.Spectrum.Low
+			}
 
-		switch {
-		case level > 0.75:
-			style = lipgloss.NewStyle().Foreground(lipgloss.Green)
-		case level > 0.45:
-			style = lipgloss.NewStyle().Foreground(lipgloss.Yellow)
-		default:
-			style = lipgloss.NewStyle().Foreground(lipgloss.Red)
+			sb.WriteString(style.Render(strings.Repeat(block, 5)))
+			if i < numBands-1 {
+				sb.WriteString(" ")
+			}
 		}
-
-		sb.WriteString(style.Render(strings.Repeat(block, 5)))
-		if i < numBands-1 {
-			sb.WriteString(" ")
-		}
+		lines = append(lines, sb.String())
 	}
-
-	return sb.String()
+	return strings.Join(lines, "\n")
 }
 
 // Analyze runs FFT on raw audio samples and returns 10 normalized band levels (0-1)
