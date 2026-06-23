@@ -58,18 +58,30 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 
 		case "right":
 			if m.focus == focusProgressBar && m.playlist.focus == focusSeekBar {
-				m.player.Seek(5 * time.Second)
+				_ = m.player.Seek(5 * time.Second)
 			} else if m.focus == focusProgressBar {
 				m.playlist.focus = (m.playlist.focus + 1) % 6
 			}
 
 		case "left":
 			if m.focus == focusProgressBar && m.playlist.focus == focusSeekBar {
-				m.player.Seek(-5 * time.Second)
+				_ = m.player.Seek(-5 * time.Second)
 			}
 			if m.focus == focusProgressBar && m.playlist.focus > 0 {
 				m.playlist.focus--
 			}
+
+		case "shift+up":
+			m.vis.height = max(m.vis.height+1, 1)
+
+		case "shift+down":
+			m.vis.height = max(m.vis.height-1, 1)
+
+		case "shift+left":
+			m.vis.width = max(m.vis.width-1, 1)
+
+		case "shift+right":
+			m.vis.width = max(m.vis.width+1, 1)
 
 		case "1":
 			m.showList = !m.showList

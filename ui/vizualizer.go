@@ -19,27 +19,30 @@ var bandEdges = [11]float64{20, 100, 200, 400, 800, 1600, 3200, 6400, 12800, 160
 
 // Visualizer performs FFT analysis and renders spectrum bars.
 type Visualizer struct {
-	prev [numBands]float64 // previous frame for temporal smoothing
-	sr   float64
-	buf  []float64 // reusable FFT buffer to avoid per-frame allocation
+	prev   [numBands]float64 // previous frame for temporal smoothing
+	sr     float64
+	buf    []float64 // reusable FFT buffer to avoid per-frame allocation
+	height int
+	width  int
 }
 
 // NewVisualizer creates e return a Visualizer for the given sample rate.
 func NewVisualizer(sr float64) *Visualizer {
 	return &Visualizer{
-		sr:  sr,
-		buf: make([]float64, fftSize),
+		sr:     sr,
+		buf:    make([]float64, fftSize),
+		height: 5,
+		width:  5,
 	}
 }
 
-func (v *Visualizer) Render(bands [numBands]float64, height int) string {
-	if height < 1 {
-		height = 1
-	}
+func (v *Visualizer) Render(bands [numBands]float64) string {
+	height := max(v.height, 1)
+	width := max(v.width, 1)
 	barBlocks := []string{" ", "▁", "▂", "▃", "▄", "▅", "▆", "▇", "█"}
 
 	var lines []string
-	for row := height - 1; row >= 0; row-- {
+	for row := v.height - 1; row >= 0; row-- {
 		var sb strings.Builder
 		for i, level := range bands {
 			fullRows := int(level * float64(height))
@@ -68,7 +71,7 @@ func (v *Visualizer) Render(bands [numBands]float64, height int) string {
 				style = Theme.Spectrum.Low
 			}
 
-			sb.WriteString(style.Render(strings.Repeat(block, 5)))
+			sb.WriteString(style.Render(strings.Repeat(block, width)))
 			if i < numBands-1 {
 				sb.WriteString(" ")
 			}
