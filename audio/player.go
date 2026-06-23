@@ -44,6 +44,7 @@ type Player struct {
 	format    beep.Format
 	tap       *Tap
 	file      *os.File
+	eqBands   [10]float64
 	trackDone atomic.Bool
 	volume    float64
 	playing   bool
@@ -111,6 +112,11 @@ func (p *Player) Play(path string) error {
 	p.ctrl = &beep.Ctrl{Streamer: p.vol}
 	p.playing = true
 	p.paused = false
+
+	// Chain 10 biquad peaking EQ filters; each reads its gain from p.eqBands[i]
+	for i := range 10 {
+		s = newBiquad(s, EQFreqs[i], 1.4, &p.eqBands[i], float64(p.sr))
+	}
 
 	p.mu.Unlock()
 
@@ -210,4 +216,21 @@ func (p *Player) Samples() ([]float64, error) {
 		return nil, errors.New("Tap needs to be initialized")
 	}
 	return tap.Samples(2048), nil
+}
+
+// SetEQBand sets a single EQ band's gain in dB, clamped to [-12, +12].
+func (p *Player) SetEQBand(band int, dB float64) {
+	if band < 0 || band >= 10 {
+		return
+	}
+	p.mu.Lock()
+	defer p.mu.Unlock()
+	p.eqBands[band] = max(min(dB, 12), -12)
+}
+
+// EQBands returns a copy of all 10 EQ band gains.
+func (p *Player) EQBands() [10]float64 {
+	p.mu.Lock()
+	defer p.mu.Unlock()
+	return p.eqBands
 }
