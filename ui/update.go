@@ -11,12 +11,16 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 
 	case tickMsg:
 		if m.player.TrackDone() {
-			m.playlist.NextTrack()
-			err := m.player.Play(m.playlist.Tracks[m.playlist.CurrentTrackPosition].path)
+			if !m.playlist.repeat {
+				m.playlist.NextTrack()
+			}
+			path := m.playlist.Tracks[m.playlist.CurrentTrackPosition].path
+			err := m.player.Play(path)
 			if err != nil {
 				m.err = err
 			}
 		}
+
 		return m, tick()
 
 	case tea.KeyPressMsg:
