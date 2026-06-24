@@ -17,9 +17,10 @@ type window struct {
 type Focus int
 
 const (
-	focusLeft = iota
+	focusLeft Focus = iota
 	focusProgressBar
 	focusEqualizer
+	countFocusModel
 )
 
 type Model struct {
@@ -28,6 +29,7 @@ type Model struct {
 	vis      *Visualizer
 	window   window
 	focus    Focus
+	eqBand   int
 	showList bool
 	err      error
 	ready    bool
@@ -65,4 +67,12 @@ func NewModel() (Model, error) {
 		focus:    focusLeft,
 		showList: true,
 	}, nil
+}
+
+func (m *Model) nextFocus() {
+	m.focus = (m.focus + 1) % countFocusModel
+}
+
+func (m *Model) prevFocus() {
+	m.focus = (m.focus - 1 + countFocusModel) % countFocusModel
 }

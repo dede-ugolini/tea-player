@@ -13,6 +13,33 @@ import (
 	"github.com/dhowden/tag"
 )
 
+const (
+	focusShuffle = iota
+	focusBackward
+	focusPlayPause
+	focusForward
+	focusRepeat
+	countFocusControl
+	focusSeekBar
+)
+
+type focus int
+
+// Playlist manages a list of audio tracks and the currently selected one.
+type Playlist struct {
+	List                 list.Model
+	Tracks               []Track
+	history              []int
+	OrderPosition        []int
+	focus                focus
+	CurrentTrackPosition int
+	backwardFlashUntil   time.Time
+	forwardFlashUntil    time.Time
+	shuffle              bool
+	repeat               bool
+	paused               bool
+}
+
 // Track represent a single audio file
 type Track struct {
 	title  string
@@ -105,23 +132,6 @@ func (d *trackDelegate) applyHighlight(isSelected bool) func() {
 	}
 }
 
-type focus int
-
-// Playlist manages a list of audio tracks and the currently selected one.
-type Playlist struct {
-	List                 list.Model
-	Tracks               []Track
-	history              []int
-	OrderPosition        []int
-	focus                focus
-	CurrentTrackPosition int
-	backwardFlashUntil   time.Time
-	forwardFlashUntil    time.Time
-	shuffle              bool
-	repeat               bool
-	paused               bool
-}
-
 var supportedExt = map[string]bool{
 	".mp3": true,
 }
@@ -160,6 +170,14 @@ func NewPlaylist(path string) (*Playlist, error) {
 	p.List.SetShowHelp(false)
 
 	return p, nil
+}
+
+func (p *Playlist) nextFocus() {
+	p.focus = (p.focus + 1) % countFocusControl
+}
+
+func (p *Playlist) prevFocus() {
+	p.focus = (p.focus - 1 + countFocusControl) % countFocusControl
 }
 
 func (p *Playlist) CurrentTrack() Track {

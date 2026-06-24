@@ -104,7 +104,7 @@ func (m Model) renderEQ() string {
 
 	for i, label := range labels {
 		style := Theme.Equalizer.Inactive
-		if m.focus == focusEqualizer {
+		if m.focus == focusEqualizer && i == m.eqBand {
 			style = Theme.Equalizer.Active
 			label = fmt.Sprintf("%+.0f", bands[i])
 		}
@@ -134,15 +134,6 @@ func (m *Model) renderVolume() string {
 
 	return "VOL " + filled + empty
 }
-
-const (
-	focusShuffle = iota
-	focusBackward
-	focusPlayPause
-	focusForward
-	focusRepeat
-	focusSeekBar
-)
 
 func (m *Model) renderControls() string {
 	sections := []string{

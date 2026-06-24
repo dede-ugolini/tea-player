@@ -68,8 +68,12 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 			m.player.Close()
 			return m, tea.Quit
 
+		case "shift+tab":
+			m.prevFocus()
+			return m, nil
+
 		case "tab":
-			m.focus = (m.focus + 1) % 2
+			m.nextFocus()
 			return m, nil
 
 		case "n":
@@ -110,7 +114,7 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 					m.err = err
 				}
 			} else if m.focus == focusProgressBar {
-				m.playlist.focus = (m.playlist.focus + 1) % 5
+				m.playlist.nextFocus()
 			}
 
 		case "left":
@@ -119,7 +123,7 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 					m.err = err
 				}
 			} else if m.focus == focusProgressBar {
-				m.playlist.focus = (m.playlist.focus - 1 + 6) % 6
+				m.playlist.prevFocus()
 			}
 
 		case "pgdown":
