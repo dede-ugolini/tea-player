@@ -109,21 +109,33 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 			m.player.SetVolume(m.player.Volume() - 5)
 
 		case "right":
-			if m.focus == focusProgressBar && m.playlist.focus == focusSeekBar {
-				if err := m.player.Seek(5 * time.Second); err != nil {
-					m.err = err
+			switch m.focus {
+			case focusProgressBar:
+				switch m.playlist.focus {
+				case focusSeekBar:
+					if err := m.player.Seek(5 * time.Second); err != nil {
+						m.err = err
+					}
+				default:
+					m.playlist.nextFocus()
 				}
-			} else if m.focus == focusProgressBar {
-				m.playlist.nextFocus()
+			case focusEqualizer:
+				m.eqBand = m.eqBand + 1
 			}
 
 		case "left":
-			if m.focus == focusProgressBar && m.playlist.focus == focusSeekBar {
-				if err := m.player.Seek(-5 * time.Second); err != nil {
-					m.err = err
+			switch m.focus {
+			case focusProgressBar:
+				switch m.playlist.focus {
+				case focusSeekBar:
+					if err := m.player.Seek(-5 * time.Second); err != nil {
+						m.err = err
+					}
+				default:
+					m.playlist.prevFocus()
 				}
-			} else if m.focus == focusProgressBar {
-				m.playlist.prevFocus()
+			case focusEqualizer:
+				m.eqBand = max(m.eqBand-1, 0)
 			}
 
 		case "pgdown":
@@ -141,13 +153,23 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 			}
 
 		case "up":
-			if m.focus == focusProgressBar && m.playlist.focus != focusSeekBar {
-				m.playlist.focus = focusSeekBar
+			switch m.focus {
+			case focusProgressBar:
+				if m.playlist.focus != focusSeekBar {
+					m.playlist.focus = focusSeekBar
+				}
+			case focusEqualizer:
+				m.player.SetEQBand(m.eqBand, m.player.EQBands()[m.eqBand]+1)
 			}
 
 		case "down":
-			if m.focus == focusProgressBar && m.playlist.focus == focusSeekBar {
-				m.playlist.focus = focusShuffle
+			switch m.focus {
+			case focusProgressBar:
+				if m.playlist.focus == focusSeekBar {
+					m.playlist.focus = focusShuffle
+				}
+			case focusEqualizer:
+				m.player.SetEQBand(m.eqBand, m.player.EQBands()[m.eqBand]-1)
 			}
 
 		case "shift+up":
