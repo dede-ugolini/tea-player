@@ -106,17 +106,17 @@ func (p *Player) Play(path string) error {
 		s = beep.Resample(4, format.SampleRate, p.sr, s)
 	}
 
+	// Chain 10 biquad peaking EQ filters; each reads its gain from p.eqBands[i]
+	for i := range 10 {
+		s = newBiquad(s, EQFreqs[i], 1.4, &p.eqBands[i], float64(p.sr))
+	}
+
 	p.tap = NewTap(s, 2048)
 	p.vol = &volumeStreamer{src: p.tap}
 	p.vol.volume.Store(int64(math.Float64bits(p.volume)))
 	p.ctrl = &beep.Ctrl{Streamer: p.vol}
 	p.playing = true
 	p.paused = false
-
-	// Chain 10 biquad peaking EQ filters; each reads its gain from p.eqBands[i]
-	for i := range 10 {
-		s = newBiquad(s, EQFreqs[i], 1.4, &p.eqBands[i], float64(p.sr))
-	}
 
 	p.mu.Unlock()
 
