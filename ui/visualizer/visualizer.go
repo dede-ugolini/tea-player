@@ -72,6 +72,19 @@ func (v *Visualizer) DecreaseWidth() {
 }
 
 func (v *Visualizer) Render(bands [numBands]float64) string {
+	switch v.mode {
+	case visualizerBars:
+		return v.renderBars(bands)
+
+	case visualizerBricks:
+		return v.renderBricks(bands)
+
+	default:
+		return v.renderBars(bands)
+	}
+}
+
+func (v *Visualizer) renderBars(bands [numBands]float64) string {
 	height := max(v.height, 1)
 	width := max(v.width, 1)
 	barBlocks := []string{" ", "▁", "▂", "▃", "▄", "▅", "▆", "▇", "█"}
@@ -96,15 +109,7 @@ func (v *Visualizer) Render(bands [numBands]float64) string {
 
 			block := barBlocks[idx]
 
-			var style lipgloss.Style
-			switch {
-			case level > 0.75:
-				style = Theme.Spectrum.High
-			case level > 0.45:
-				style = Theme.Spectrum.Mid
-			default:
-				style = Theme.Spectrum.Low
-			}
+			style := specStyle(level)
 
 			sb.WriteString(style.Render(strings.Repeat(block, width)))
 			if i < numBands-1 {
@@ -114,6 +119,49 @@ func (v *Visualizer) Render(bands [numBands]float64) string {
 		lines = append(lines, sb.String())
 	}
 	return strings.Join(lines, "\n")
+}
+
+// renderBricks draws solid block columns with visible gaps between rows and bands.
+// Uses half-height blocks (▄) so each brick is half a terminal row, with blank
+// gaps between them, keeping total height equal to the bars visualizer.
+func (v *Visualizer) renderBricks(bands [numBands]float64) string {
+	const gap = 1 // space between bands
+
+	lines := make([]string, v.height)
+	pad := strings.Repeat(" ", gap)
+	blank := strings.Repeat(" ", v.width)
+
+	for row := range v.height {
+		var sb strings.Builder
+		rowThreshold := float64(v.height-1-row) / float64(v.height)
+
+		for i, level := range bands {
+			style := specStyle(rowThreshold)
+			if level > rowThreshold {
+				sb.WriteString(style.Render(strings.Repeat("▄", v.width)))
+			} else {
+				sb.WriteString(blank)
+			}
+			if i < numBands-1 {
+				sb.WriteString(pad)
+			}
+		}
+		lines[row] = sb.String()
+	}
+
+	return strings.Join(lines, "\n")
+}
+
+// specStyle returns the spectrum color style for a given row height (0-1).
+func specStyle(rowBottom float64) lipgloss.Style {
+	switch {
+	case rowBottom >= 0.6:
+		return Theme.Spectrum.High
+	case rowBottom >= 0.3:
+		return Theme.Spectrum.Mid
+	default:
+		return Theme.Spectrum.Low
+	}
 }
 
 // Analyze runs FFT on raw audio samples and returns 10 normalized band levels (0-1)
