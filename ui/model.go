@@ -17,10 +17,10 @@ type window struct {
 type Focus int
 
 const (
-	focusLeft Focus = iota
-	focusProgressBar
-	focusEqualizer
-	countFocusModel
+	FOCUS_LEFT Focus = iota
+	FOCUS_PROGRESS_BAR
+	FOCUS_EQUALIZER
+	COUNT_FOCUS_MODEL
 )
 
 type Model struct {
@@ -64,15 +64,15 @@ func NewModel() (Model, error) {
 		playlist: p,
 		vis:      NewVisualizer(44100),
 		window:   window{},
-		focus:    focusLeft,
+		focus:    FOCUS_LEFT,
 		showList: true,
 	}, nil
 }
 
 func (m *Model) nextFocus() {
-	m.focus = (m.focus + 1) % countFocusModel
+	m.focus = (m.focus + 1) % COUNT_FOCUS_MODEL
 }
 
 func (m *Model) prevFocus() {
-	m.focus = (m.focus - 1 + countFocusModel) % countFocusModel
+	m.focus = (m.focus - 1 + COUNT_FOCUS_MODEL) % COUNT_FOCUS_MODEL
 }

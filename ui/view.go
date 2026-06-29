@@ -104,7 +104,7 @@ func (m Model) renderEQ() string {
 
 	for i, label := range labels {
 		style := Theme.Equalizer.Inactive
-		if m.focus == focusEqualizer && i == m.eqBand {
+		if m.focus == FOCUS_EQUALIZER && i == m.eqBand {
 			style = Theme.Equalizer.Active
 			label = fmt.Sprintf("%+.0f", bands[i])
 		}
@@ -150,7 +150,7 @@ func (m *Model) renderShuffle() string {
 	s := "󰒟"
 	shuffle := s
 
-	if m.focus == focusProgressBar && m.playlist.focus == focusShuffle {
+	if m.focus == FOCUS_PROGRESS_BAR && m.playlist.focus == FOCUS_SHUFFLE {
 		shuffle = Theme.Player.Controls.Focused.Render(s)
 		return shuffle
 	}
@@ -165,7 +165,7 @@ func (m *Model) renderBackward() string {
 	b := ""
 	backward := b
 
-	if m.focus == focusProgressBar && m.playlist.focus == focusBackward {
+	if m.focus == FOCUS_PROGRESS_BAR && m.playlist.focus == FOCUS_BACKWARD {
 		backward = Theme.Player.Controls.Focused.Render(b)
 		return backward
 	}
@@ -185,7 +185,7 @@ func (m *Model) renderPlay() string {
 	}
 	play := p
 
-	if m.focus == focusProgressBar && m.playlist.focus == focusPlayPause {
+	if m.focus == FOCUS_PROGRESS_BAR && m.playlist.focus == FOCUS_PLAY_PAUSE {
 		play = Theme.Player.Controls.Focused.Render(p)
 		return play
 	}
@@ -200,7 +200,7 @@ func (m *Model) renderForward() string {
 	f := ""
 	forward := f
 
-	if m.focus == focusProgressBar && m.playlist.focus == focusForward {
+	if m.focus == FOCUS_PROGRESS_BAR && m.playlist.focus == FOCUS_FOWARD {
 		forward = Theme.Player.Controls.Focused.Render(f)
 		return forward
 	}
@@ -215,7 +215,7 @@ func (m *Model) renderRepeat() string {
 	r := "󰑗"
 	repeat := r
 
-	if m.focus == focusProgressBar && m.playlist.focus == focusRepeat {
+	if m.focus == FOCUS_PROGRESS_BAR && m.playlist.focus == FOCUS_REPEAT {
 		repeat = Theme.Player.Controls.Focused.Render(r)
 		return repeat
 	}
@@ -247,7 +247,7 @@ func (m *Model) renderSeekBar() string {
 
 	p := "●"
 	var point string
-	if m.focus == focusProgressBar && m.playlist.focus == focusSeekBar {
+	if m.focus == FOCUS_PROGRESS_BAR && m.playlist.focus == focusSeekBar {
 		point = Theme.Player.ProgressBar.Active.Foreground(lipgloss.Red).Render(p)
 	} else {
 		point = Theme.Player.ProgressBar.Elapsed.Render(p)

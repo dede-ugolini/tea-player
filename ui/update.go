@@ -7,28 +7,28 @@ import (
 )
 
 func (m *Model) handleKeyEnter() {
-	if m.focus == focusProgressBar {
+	if m.focus == FOCUS_PROGRESS_BAR {
 		switch m.playlist.focus {
 
-		case focusShuffle:
+		case FOCUS_SHUFFLE:
 			m.playlist.ToggleShuffle()
 
-		case focusBackward:
+		case FOCUS_BACKWARD:
 			m.playlist.PrevTrack()
 			if err := m.player.Play(m.playlist.CurrentTrack().Path()); err != nil {
 				m.err = err
 			}
 
-		case focusPlayPause:
+		case FOCUS_PLAY_PAUSE:
 			m.player.TogglePause()
 
-		case focusForward:
+		case FOCUS_FOWARD:
 			m.playlist.NextTrack()
 			if err := m.player.Play(m.playlist.CurrentTrack().Path()); err != nil {
 				m.err = err
 			}
 
-		case focusRepeat:
+		case FOCUS_REPEAT:
 			m.playlist.ToggleRepeat()
 		}
 	} else {
@@ -110,7 +110,7 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 
 		case "right":
 			switch m.focus {
-			case focusProgressBar:
+			case FOCUS_PROGRESS_BAR:
 				switch m.playlist.focus {
 				case focusSeekBar:
 					if err := m.player.Seek(5 * time.Second); err != nil {
@@ -119,13 +119,13 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 				default:
 					m.playlist.nextFocus()
 				}
-			case focusEqualizer:
+			case FOCUS_EQUALIZER:
 				m.eqBand = m.eqBand + 1
 			}
 
 		case "left":
 			switch m.focus {
-			case focusProgressBar:
+			case FOCUS_PROGRESS_BAR:
 				switch m.playlist.focus {
 				case focusSeekBar:
 					if err := m.player.Seek(-5 * time.Second); err != nil {
@@ -134,19 +134,19 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 				default:
 					m.playlist.prevFocus()
 				}
-			case focusEqualizer:
+			case FOCUS_EQUALIZER:
 				m.eqBand = max(m.eqBand-1, 0)
 			}
 
 		case "pgdown":
-			if m.focus == focusProgressBar && m.playlist.focus == focusSeekBar {
+			if m.focus == FOCUS_PROGRESS_BAR && m.playlist.focus == focusSeekBar {
 				if err := m.player.Seek(30 * time.Second); err != nil {
 					m.err = err
 				}
 			}
 
 		case "pgup":
-			if m.focus == focusProgressBar && m.playlist.focus == focusSeekBar {
+			if m.focus == FOCUS_PROGRESS_BAR && m.playlist.focus == focusSeekBar {
 				if err := m.player.Seek(-30 * time.Second); err != nil {
 					m.err = err
 				}
@@ -154,21 +154,21 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 
 		case "up":
 			switch m.focus {
-			case focusProgressBar:
+			case FOCUS_PROGRESS_BAR:
 				if m.playlist.focus != focusSeekBar {
 					m.playlist.focus = focusSeekBar
 				}
-			case focusEqualizer:
+			case FOCUS_EQUALIZER:
 				m.player.SetEQBand(m.eqBand, m.player.EQBands()[m.eqBand]+1)
 			}
 
 		case "down":
 			switch m.focus {
-			case focusProgressBar:
+			case FOCUS_PROGRESS_BAR:
 				if m.playlist.focus == focusSeekBar {
-					m.playlist.focus = focusShuffle
+					m.playlist.focus = FOCUS_SHUFFLE
 				}
-			case focusEqualizer:
+			case FOCUS_EQUALIZER:
 				m.player.SetEQBand(m.eqBand, m.player.EQBands()[m.eqBand]-1)
 			}
 
@@ -194,7 +194,7 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 		m.ready = true
 	}
 
-	if m.focus == focusLeft {
+	if m.focus == FOCUS_LEFT {
 		var cmd tea.Cmd
 		m.playlist.List, cmd = m.playlist.List.Update(msg)
 		return m, cmd

@@ -14,11 +14,11 @@ import (
 )
 
 const (
-	focusShuffle = iota
-	focusBackward
-	focusPlayPause
-	focusForward
-	focusRepeat
+	FOCUS_SHUFFLE = iota
+	FOCUS_BACKWARD
+	FOCUS_PLAY_PAUSE
+	FOCUS_FOWARD
+	FOCUS_REPEAT
 	countFocusControl
 	focusSeekBar
 )
