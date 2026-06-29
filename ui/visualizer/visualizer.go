@@ -1,3 +1,4 @@
+// Package visualizer provides spectrum bars
 package visualizer
 
 import (
@@ -20,6 +21,7 @@ const (
 const (
 	visualizerBars = iota
 	visualizerBricks
+	visualizerColluns
 	visualizerCount
 )
 
@@ -46,6 +48,7 @@ func NewVisualizer(sr float64) *Visualizer {
 		buf:    make([]float64, fftSize),
 		height: 5,
 		width:  5,
+		gap:    1,
 	}
 }
 
@@ -88,6 +91,9 @@ func (v *Visualizer) Render(bands [numBands]float64) string {
 
 	case visualizerBricks:
 		return v.renderBricks(bands)
+
+	case visualizerColluns:
+		return v.renderColumns(bands)
 
 	default:
 		return v.renderBars(bands)
