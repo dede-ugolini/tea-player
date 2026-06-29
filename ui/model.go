@@ -4,6 +4,7 @@ import (
 	"time"
 
 	"playlist/audio"
+	"playlist/ui/visualizer"
 
 	tea "charm.land/bubbletea/v2"
 	"github.com/gopxl/beep/v2"
@@ -26,7 +27,7 @@ const (
 type Model struct {
 	player   *audio.Player
 	playlist *Playlist
-	vis      *Visualizer
+	vis      *visualizer.Visualizer
 	window   window
 	focus    Focus
 	eqBand   int
@@ -62,7 +63,7 @@ func NewModel() (Model, error) {
 	return Model{
 		player:   pl,
 		playlist: p,
-		vis:      NewVisualizer(44100),
+		vis:      visualizer.NewVisualizer(44100),
 		window:   window{},
 		focus:    FOCUS_LEFT,
 		showList: true,

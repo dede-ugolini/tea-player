@@ -5,13 +5,23 @@ import (
 	"math/cmplx"
 	"strings"
 
+	"playlist/ui/styles"
+
 	"charm.land/lipgloss/v2"
 	"github.com/madelynnblue/go-dsp/fft"
 )
 
+var Theme = styles.NewDefaultTheme()
+
 const (
 	numBands = 10
 	fftSize  = 2048
+)
+
+const (
+	visualizerBars = iota
+	visualizerBricks
+	visualizerCount
 )
 
 // Frequency edges for 10 spectrum bands (Hz)
@@ -24,6 +34,7 @@ type Visualizer struct {
 	buf    []float64 // reusable FFT buffer to avoid per-frame allocation
 	height int
 	width  int
+	mode   int
 }
 
 // NewVisualizer creates e return a Visualizer for the given sample rate.
@@ -34,6 +45,30 @@ func NewVisualizer(sr float64) *Visualizer {
 		height: 5,
 		width:  5,
 	}
+}
+
+func (v *Visualizer) NextMode() {
+	v.mode = (v.mode + 1) % visualizerCount
+}
+
+func (v *Visualizer) PrevMode() {
+	v.mode = (v.mode - 1 + visualizerCount) % visualizerCount
+}
+
+func (v *Visualizer) IncreaseHeight() {
+	v.height = v.height + 1
+}
+
+func (v *Visualizer) DecreaseHeight() {
+	v.height = max(v.height-1, 1)
+}
+
+func (v *Visualizer) IncreaseWidth() {
+	v.width = v.width + 1
+}
+
+func (v *Visualizer) DecreaseWidth() {
+	v.width = max(v.width-1, 1)
 }
 
 func (v *Visualizer) Render(bands [numBands]float64) string {

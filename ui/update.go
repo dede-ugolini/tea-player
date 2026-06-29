@@ -173,16 +173,22 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 			}
 
 		case "shift+up":
-			m.vis.height = max(m.vis.height+3, 1)
+			m.vis.IncreaseHeight()
 
 		case "shift+down":
-			m.vis.height = max(m.vis.height-3, 1)
+			m.vis.DecreaseHeight()
 
 		case "shift+left":
-			m.vis.width = max(m.vis.width-1, 1)
+			m.vis.DecreaseWidth()
 
 		case "shift+right":
-			m.vis.width = max(m.vis.width+1, 1)
+			m.vis.IncreaseWidth()
+
+		case "v":
+			m.vis.NextMode()
+
+		case "V":
+			m.vis.PrevMode()
 
 		case "1":
 			m.showList = !m.showList
