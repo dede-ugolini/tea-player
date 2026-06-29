@@ -184,6 +184,12 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 		case "shift+right":
 			m.vis.IncreaseWidth()
 
+		case "ctrl+left":
+			m.vis.DecreaseGap()
+
+		case "ctrl+right":
+			m.vis.IncreaseGap()
+
 		case "v":
 			m.vis.NextMode()
 

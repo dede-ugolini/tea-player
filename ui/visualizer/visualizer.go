@@ -35,6 +35,7 @@ type Visualizer struct {
 	buf    []float64 // reusable FFT buffer to avoid per-frame allocation
 	height int
 	width  int
+	gap    int
 	mode   int
 }
 
@@ -70,6 +71,14 @@ func (v *Visualizer) IncreaseWidth() {
 
 func (v *Visualizer) DecreaseWidth() {
 	v.width = max(v.width-1, 1)
+}
+
+func (v *Visualizer) IncreaseGap() {
+	v.gap = v.gap + 1
+}
+
+func (v *Visualizer) DecreaseGap() {
+	v.gap = max(v.gap-1, 1)
 }
 
 func (v *Visualizer) Render(bands [numBands]float64) string {
