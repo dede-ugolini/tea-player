@@ -22,6 +22,7 @@ const (
 	visualizerBars = iota
 	visualizerBricks
 	visualizerColluns
+	visualizerMirrorBricks
 	visualizerCount
 )
 
@@ -94,6 +95,9 @@ func (v *Visualizer) Render(bands [numBands]float64) string {
 
 	case visualizerColluns:
 		return v.renderColumns(bands)
+
+	case visualizerMirrorBricks:
+		return v.renderMirrorBricks(bands)
 
 	default:
 		return v.renderBars(bands)
