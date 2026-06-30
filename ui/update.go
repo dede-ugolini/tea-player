@@ -65,8 +65,10 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 			m.handleKeyEnter()
 
 		case "q", "ctrl+c":
-			m.player.Close()
-			return m, tea.Quit
+			if m.focus != FOCUS_LEFT {
+				m.player.Close()
+				return m, tea.Quit
+			}
 
 		case "shift+tab":
 			m.prevFocus()
@@ -77,30 +79,42 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 			return m, nil
 
 		case "n":
-			m.playlist.NextTrack()
-			m.playlist.forwardFlashUntil = time.Now().Add(300 * time.Millisecond)
-			if err := m.player.Play(m.playlist.CurrentTrack().Path()); err != nil {
-				m.err = err
+			if m.focus != FOCUS_LEFT {
+				m.playlist.NextTrack()
+				m.playlist.forwardFlashUntil = time.Now().Add(300 * time.Millisecond)
+				if err := m.player.Play(m.playlist.CurrentTrack().Path()); err != nil {
+					m.err = err
+				}
 			}
 
 		case "p":
-			m.playlist.PrevTrack()
-			m.playlist.backwardFlashUntil = time.Now().Add(300 * time.Millisecond)
-			if err := m.player.Play(m.playlist.CurrentTrack().Path()); err != nil {
-				m.err = err
+			if m.focus != FOCUS_LEFT {
+				m.playlist.PrevTrack()
+				m.playlist.backwardFlashUntil = time.Now().Add(300 * time.Millisecond)
+				if err := m.player.Play(m.playlist.CurrentTrack().Path()); err != nil {
+					m.err = err
+				}
 			}
 
 		case "z":
-			m.playlist.ToggleShuffle()
+			if m.focus != FOCUS_LEFT {
+				m.playlist.ToggleShuffle()
+			}
 
 		case "space":
-			m.player.TogglePause()
+			if m.focus != FOCUS_LEFT {
+				m.player.TogglePause()
+			}
 
 		case "s":
-			m.player.Stop()
+			if m.focus != FOCUS_LEFT {
+				m.player.Stop()
+			}
 
 		case "r":
-			m.playlist.repeat = !m.playlist.repeat
+			if m.focus != FOCUS_LEFT {
+				m.playlist.repeat = !m.playlist.repeat
+			}
 
 		case "+", "=":
 			m.player.SetVolume(m.player.Volume() + 5)
