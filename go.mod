@@ -1,4 +1,4 @@
-module playlist
+module tea-player
 
 go 1.26.2
 

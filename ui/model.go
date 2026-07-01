@@ -3,8 +3,9 @@ package ui
 import (
 	"time"
 
-	"playlist/audio"
-	"playlist/ui/visualizer"
+	"tea-player/audio"
+
+	"tea-player/ui/visualizer"
 
 	tea "charm.land/bubbletea/v2"
 	"github.com/gopxl/beep/v2"

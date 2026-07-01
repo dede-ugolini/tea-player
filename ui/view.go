@@ -5,7 +5,7 @@ import (
 	"strings"
 	"time"
 
-	"playlist/ui/styles"
+	"tea-player/ui/styles"
 
 	tea "charm.land/bubbletea/v2"
 	"charm.land/lipgloss/v2"

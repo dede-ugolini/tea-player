@@ -5,7 +5,7 @@ import (
 	"math"
 	"math/cmplx"
 
-	"playlist/ui/styles"
+	"tea-player/ui/styles"
 
 	"charm.land/lipgloss/v2"
 	"github.com/madelynnblue/go-dsp/fft"

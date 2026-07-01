@@ -4,7 +4,7 @@ import (
 	"flag"
 	"os"
 
-	"playlist/ui"
+	"tea-player/ui"
 
 	tea "charm.land/bubbletea/v2"
 )
